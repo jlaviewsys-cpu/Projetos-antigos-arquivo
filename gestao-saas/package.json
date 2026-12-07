@@ -1,0 +1,26 @@
+{
+  "name": "nexum-portfolio",
+  "version": "0.1.0",
+  "description": "Monorepo do portfolio de sistemas da Nexum. Cada sistema mora em apps/<nome-do-sistema>/ (ver README.md).",
+  "private": true,
+  "workspaces": [
+    "apps/*/api",
+    "apps/*/web",
+    "apps/*/integrations",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "test": "vitest run",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "format": "prettier --write \"{apps,packages}/**/*.{js,jsx,ts,tsx,json,md}\""
+  },
+  "keywords": ["saas", "gestao", "nexum", "portfolio"],
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "prettier": "^3.0.0",
+    "vitest": "^2.1.0"
+  }
+}

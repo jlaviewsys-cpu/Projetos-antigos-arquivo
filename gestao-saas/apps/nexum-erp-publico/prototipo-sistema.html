@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GestaoSaaS — Protótipo (Nexum)</title>
+<style>
+  :root{
+    --bg:#0f1720; --panel:#16212e; --panel2:#1c2a3a; --line:#26374a;
+    --ink:#e8eef5; --muted:#93a4b8; --brand:#2f80ed; --brand2:#27ae90;
+    --ok:#27ae60; --warn:#e2a13b; --bad:#e05a5a; --chip:#233346;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  a{color:inherit;text-decoration:none}
+  .app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+  /* Sidebar */
+  aside{background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh}
+  .logo{display:flex;align-items:center;gap:10px;padding:6px 8px 16px}
+  .logo .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;font-weight:800;color:#fff}
+  .logo b{font-size:15px}
+  .logo small{display:block;color:var(--muted);font-weight:500;font-size:11px}
+  nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;color:var(--muted);font-weight:600;margin-bottom:2px;cursor:pointer}
+  nav a:hover{background:var(--panel2);color:var(--ink)}
+  nav a.active{background:linear-gradient(90deg,rgba(47,128,237,.18),transparent);color:#fff;border:1px solid var(--line)}
+  nav a .i{width:20px;text-align:center}
+  .navsec{color:#5b6c80;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;padding:14px 12px 6px}
+  /* Topbar */
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+  header .crumbs{color:var(--muted);font-size:13px}
+  header .crumbs b{color:var(--ink)}
+  .tools{display:flex;align-items:center;gap:10px}
+  .badge{font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--muted)}
+  .badge.env{color:#ffd88a;border-color:#5a4a1e;background:#2a2413}
+  select,input,textarea,button{font:inherit;color:var(--ink)}
+  select,input,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+  .avatar{width:32px;height:32px;border-radius:50%;background:#31465f;display:grid;place-items:center;font-weight:700}
+  main{padding:22px 24px 60px}
+  .view{display:none}.view.active{display:block}
+  h1{font-size:20px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 18px}
+  /* Cards / grid */
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .kpi .lbl{color:var(--muted);font-size:12px}.kpi .val{font-size:26px;font-weight:800;margin-top:4px}
+  .kpi .lbl .i{margin-right:6px}
+  .grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+  @media(max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.app{grid-template-columns:1fr}aside{display:none}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .panel h3{margin:0 0 12px;font-size:14px}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-size:13px}
+  th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .pill{font-size:11px;padding:3px 8px;border-radius:999px;display:inline-block;font-weight:600}
+  .pill.ok{background:rgba(39,174,96,.15);color:#68d391;border:1px solid #285c3f}
+  .pill.warn{background:rgba(226,161,59,.15);color:#f0c274;border:1px solid #5a4a1e}
+  .pill.bad{background:rgba(224,90,90,.15);color:#f39b9b;border:1px solid #5c2b2b}
+  .pill.bl{background:rgba(47,128,237,.15);color:#8bb6ee;border:1px solid #244a7a}
+  .pill.mut{background:var(--chip);color:var(--muted);border:1px solid var(--line)}
+  .btn{background:var(--brand);border:1px solid transparent;color:#fff;font-weight:700;border-radius:9px;padding:10px 16px;cursor:pointer}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+  .field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;color:var(--muted)}
+  .muted{color:var(--muted)} .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .explain{font-size:11.5px;color:var(--muted)}
+  .totrow td{border-top:2px solid var(--line);font-weight:800;font-size:14px}
+  .note{font-size:12px;color:var(--muted);background:var(--panel2);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:12px}
+  .tag{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+  .flex{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  ul.clean{margin:6px 0 0;padding-left:18px}ul.clean li{margin:3px 0;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo">
+      <div class="mark">G</div>
+      <div><b>GestaoSaaS</b><small>Nexum • ERP SaaS</small></div>
+    </div>
+    <nav id="nav">
+      <a data-v="dash" class="active"><span class="i">▤</span> Dashboard</a>
+      <div class="navsec">Capital Humano</div>
+      <a data-v="folha"><span class="i">₿</span> Folha de Pagamento</a>
+      <div class="navsec">Financeiro</div>
+      <a data-v="concilia"><span class="i">⇄</span> Conciliação Bancária</a>
+      <a data-v="siafem"><span class="i">☁</span> SIAFEM / SIGEFE</a>
+      <div class="navsec">Governança</div>
+      <a data-v="matriz"><span class="i">✔</span> Requisitos (Matriz)</a>
+    </nav>
+    <div style="position:absolute;bottom:16px;left:12px;right:12px" class="explain">
+      Protótipo demonstrativo — telas Folha, Conciliação (R18) e SIAFEM (R27) refletem o código já implementado.
+    </div>
+  </aside>
+
+  <div>
+    <header>
+      <div class="crumbs">GestaoSaaS &nbsp;›&nbsp; <b id="crumb">Dashboard</b></div>
+      <div class="tools">
+        <span class="badge env">Ambiente: Homologação</span>
+        <span class="badge">Perfil:
+          <select id="perfil" style="background:transparent;border:none;padding:0;color:#8bb6ee;font-weight:700">
+            <option>FULL</option><option>LIMITED</option><option>VIEWER</option>
+          </select>
+        </span>
+        <div class="avatar">N</div>
+      </div>
+    </header>
+    <main>
+
+      <!-- DASHBOARD -->
+      <section class="view active" id="v-dash">
+        <h1>Visão geral</h1>
+        <p class="sub">São Paulo Previdência — gestão corporativa integrada (protótipo)</p>
+        <div class="cards">
+          <div class="card kpi"><div class="lbl"><span class="i">👥</span>Vínculos ativos</div><div class="val">600</div></div>
+          <div class="card kpi"><div class="lbl"><span class="i">₿</span>Folha do mês</div><div class="val">R$ 3,42M</div></div>
+          <div class="card kpi"><div class="lbl"><span class="i">⇄</span>Lançamentos conciliados</div><div class="val">92%</div></div>
+          <div class="card kpi"><div class="lbl"><span class="i">✔</span>Requisitos prontos</div><div class="val">3 / 42</div></div>
+        </div>
+        <div class="grid2">
+          <div class="panel">
+            <h3>Módulos da solução</h3>
+            <table>
+              <tr><th>Módulo</th><th>Área</th><th>Status</th></tr>
+              <tr><td>Folha de Pagamento (CLT + Estatutário)</td><td>Capital Humano</td><td><span class="pill ok">Motor pronto</span></td></tr>
+              <tr><td>Conciliação Bancária (OFX)</td><td>Financeiro</td><td><span class="pill ok">Pronto</span></td></tr>
+              <tr><td>Integração SIAFEM/SIGEFE</td><td>Financeiro</td><td><span class="pill ok">Pronto</span></td></tr>
+              <tr><td>Compras e Contratos</td><td>Suprimentos</td><td><span class="pill mut">Backlog</span></td></tr>
+              <tr><td>Orçamento e Planejamento</td><td>Financeiro</td><td><span class="pill mut">Backlog</span></td></tr>
+              <tr><td>Segurança, Perfis e Auditoria</td><td>Governança</td><td><span class="pill mut">Backlog</span></td></tr>
+            </table>
+          </div>
+          <div class="panel">
+            <h3>Andamento da matriz (42 requisitos)</h3>
+            <div class="flex" style="margin-bottom:10px"><span class="muted">Concluídos</span><b>3 / 42 (7%)</b></div>
+            <div style="height:10px;background:var(--panel2);border-radius:999px;overflow:hidden;border:1px solid var(--line)">
+              <div style="height:100%;width:7%;background:linear-gradient(90deg,var(--brand),var(--brand2))"></div>
+            </div>
+            <ul class="clean">
+              <li><b style="color:#68d391">R18</b> Conciliação bancária — pronto e testado</li>
+              <li><b style="color:#68d391">R27</b> SIAFEM/SIGEFE (simulado) — pronto e testado</li>
+              <li><b style="color:#68d391">R01/R05</b> Motor de folha — lógica pronta (17 checagens)</li>
+              <li><span class="muted">R03/R15 eSocial — aguardando e-CNPJ A1</span></li>
+            </ul>
+            <div class="note">Protótipo. Os números do dashboard são ilustrativos; as telas de Folha, Conciliação e SIAFEM refletem a lógica real já implementada.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FOLHA (funcional) -->
+      <section class="view" id="v-folha">
+        <h1>Folha de Pagamento <span class="tag">R01 · R05</span></h1>
+        <p class="sub">Importe o ponto (com ou sem erros) e gere o holerite. Cada verba mostra a regra que a originou.</p>
+        <div class="grid2">
+          <div class="panel">
+            <h3>Entrada</h3>
+            <div class="row">
+              <div class="field"><label>Nome</label><input id="f-nome" value="Fulano de Tal" style="width:180px"></div>
+              <div class="field"><label>Salário base (R$)</label><input id="f-sal" type="number" value="4500" style="width:120px"></div>
+              <div class="field"><label>Regime</label><select id="f-reg"><option>CLT</option><option>ESTATUTARIO</option></select></div>
+              <div class="field"><label>Dependentes</label><input id="f-dep" type="number" value="1" style="width:90px"></div>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <div class="field" style="flex:1;min-width:260px">
+                <label>Arquivo de ponto (1 dia por linha) — inclui erros propositais</label>
+                <textarea id="f-ponto" rows="8" class="mono" style="width:100%">2026-07-01 08:00 12:00 13:00 19:00
+2026-07-02 22:00 24:00
+2026-07-03 08:00 12:00 13:00 17:00
+2026-07-04 08:00 12:00 13:00
+2026-07-05 17:00 09:00
+2026-07-06 08:00 25:61</textarea>
+              </div>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <div class="field"><label>Regra CCT — hora extra</label>
+                <select id="f-he"><option value="0.5">50% (padrão)</option><option value="0.8">80% (CCT)</option><option value="0.6">60%</option></select>
+              </div>
+              <button class="btn" onclick="calcular()">Calcular holerite</button>
+            </div>
+            <div class="note">R05: erros de ponto (marcação ímpar, saída&lt;entrada, horário/data inválidos) são <b>tratados</b> e listados, sem quebrar. R01: mudar a regra de CCT muda o resultado.</div>
+          </div>
+          <div class="panel">
+            <div class="flex"><h3 style="margin:0">Holerite</h3><span id="f-comp" class="tag">2026-07</span></div>
+            <table id="f-tab"><tbody id="f-body"><tr><td class="muted" colspan="4">Clique em “Calcular holerite”.</td></tr></tbody></table>
+            <div id="f-incons"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONCILIAÇÃO -->
+      <section class="view" id="v-concilia">
+        <h1>Conciliação Bancária <span class="tag">R18</span></h1>
+        <p class="sub">Importa um OFX desconhecido e sugere a categoria de cada lançamento — com a regra visível.</p>
+        <div class="panel">
+          <div class="flex" style="margin-bottom:10px">
+            <div><b>extrato_julho.ofx</b> <span class="muted">— 6 lançamentos • créditos R$ 12.500,00 • débitos R$ 3.187,40</span></div>
+            <button class="btn ghost">Importar OFX</button>
+          </div>
+          <table>
+            <tr><th>Data</th><th>Descrição</th><th class="num">Valor</th><th>Categoria sugerida</th><th>Conf.</th><th>Regra</th></tr>
+            <tr><td>01/07</td><td>SALARIO FOLHA JUN</td><td class="num" style="color:#f39b9b">-2.100,00</td><td>Folha de pagamento</td><td><span class="pill ok">0.90</span></td><td class="explain">termo “folha” (débito)</td></tr>
+            <tr><td>03/07</td><td>PIX RECEBIDO SPPREV</td><td class="num" style="color:#68d391">+12.500,00</td><td>Recebimentos via PIX</td><td><span class="pill warn">0.60</span></td><td class="explain">natureza PIX (crédito)</td></tr>
+            <tr><td>05/07</td><td>DARF IRRF</td><td class="num" style="color:#f39b9b">-640,00</td><td>Impostos e encargos</td><td><span class="pill ok">0.95</span></td><td class="explain">termo “darf/irrf”</td></tr>
+            <tr><td>08/07</td><td>TARIFA MANUTENCAO CONTA</td><td class="num" style="color:#f39b9b">-79,90</td><td>Tarifas bancárias</td><td><span class="pill ok">0.95</span></td><td class="explain">termo “tarifa”</td></tr>
+            <tr><td>12/07</td><td>ENEL DISTRIBUICAO</td><td class="num" style="color:#f39b9b">-317,50</td><td>Energia elétrica</td><td><span class="pill ok">0.90</span></td><td class="explain">termo “enel”</td></tr>
+            <tr><td>20/07</td><td>PGTO BOLETO 2377</td><td class="num" style="color:#f39b9b">-50,00</td><td>Pagamento de boleto/título</td><td><span class="pill warn">0.55</span></td><td class="explain">natureza boleto (débito)</td></tr>
+          </table>
+          <div class="note">A Comissão entrega o OFX na hora (cláusula 5.5). O motor categoriza automaticamente e deixa o ajuste manual a 1 clique — a coluna “Regra” explica cada decisão.</div>
+        </div>
+      </section>
+
+      <!-- SIAFEM -->
+      <section class="view" id="v-siafem">
+        <h1>Integração SIAFEM / SIGEFE <span class="tag">R27</span></h1>
+        <p class="sub">Envio de liquidações de despesa aos sistemas do Estado, com monitor de status envio/retorno.</p>
+        <div class="panel">
+          <div class="flex" style="margin-bottom:10px">
+            <div class="muted">Monitor de integração — atualização automática</div>
+            <button class="btn ghost">Nova liquidação</button>
+          </div>
+          <table>
+            <tr><th>Empenho</th><th>Favorecido</th><th class="num">Valor</th><th>Enviado</th><th>Retorno</th><th>Status</th></tr>
+            <tr><td class="mono">2026NE000123</td><td>Fornecedor Alfa Ltda</td><td class="num">18.400,00</td><td>10:02</td><td>10:03</td><td><span class="pill ok">retorno_ok</span></td></tr>
+            <tr><td class="mono">2026NE000124</td><td>Beta Serviços</td><td class="num">7.250,00</td><td>10:05</td><td>10:06</td><td><span class="pill ok">retorno_ok</span></td></tr>
+            <tr><td class="mono">2026NE000125</td><td>Gamma Tech</td><td class="num">32.900,00</td><td>10:08</td><td>—</td><td><span class="pill warn">enviado</span></td></tr>
+            <tr><td class="mono">2026NE000126</td><td>Delta Obras</td><td class="num">4.120,00</td><td>10:09</td><td>10:10</td><td><span class="pill bad">retorno_erro</span></td></tr>
+          </table>
+          <div class="note">Na PoC o edital pede “simular o fluxo de envio” com tela de monitoramento — é exatamente esta. Adapter isolado em <span class="mono">integrations/siafem</span>.</div>
+        </div>
+      </section>
+
+      <!-- MATRIZ -->
+      <section class="view" id="v-matriz">
+        <h1>Matriz de Requisitos</h1>
+        <p class="sub">Os 42 requisitos (R01–R42). Verde = pronto; azul = em desenvolvimento; cinza = backlog.</p>
+        <div class="panel"><table id="m-tab"></table></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+// ---------- Navegação ----------
+const nav = document.getElementById('nav');
+nav.addEventListener('click', e=>{
+  const a = e.target.closest('a'); if(!a) return;
+  nav.querySelectorAll('a').forEach(x=>x.classList.remove('active'));
+  a.classList.add('active');
+  const v = a.dataset.v;
+  document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
+  document.getElementById('v-'+v).classList.add('active');
+  document.getElementById('crumb').textContent = a.textContent.trim();
+});
+
+// ---------- Motor de folha (porte simplificado do apps/api/src/folha) ----------
+const REG = {
+  jornadaMensal:220, jornadaDiaria:8, limExtra50:2, percHE:0.5, percHE100:1.0, adNoturno:0.2,
+  inss:[[1518,0.075],[2793.88,0.09],[4190.83,0.12],[8157.41,0.14]],
+  irrf:[[2259.20,0,0],[2826.65,0.075,169.44],[3751.05,0.15,381.44],[4664.68,0.225,662.77],[Infinity,0.275,896]],
+  depDed:189.59, fgts:0.08
+};
+const r2 = n=>Math.round(n*100)/100;
+function minutos(t){const m=/^(\d{1,2}):(\d{2})$/.exec(t);if(!m)return null;const h=+m[1],mi=+m[2];if(h===24&&mi===0)return 1440;if(h>23||mi>59)return null;return h*60+mi;}
+function normData(t){let m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t);if(m&&+m[2]>=1&&+m[2]<=12&&+m[3]>=1&&+m[3]<=31)return t;m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t);if(m&&+m[2]>=1&&+m[2]<=12)return m[3]+'-'+m[2]+'-'+m[1];return null;}
+function noturnos(a,b){let n=0;for(let t=a;t<b;t++){const md=t%1440;if(md>=1320||md<300)n++;}return n;}
+function apurar(txt){
+  const inc=[]; let trab=0,not=0,e50=0,e100=0,falta=0;
+  const linhas=(txt||'').split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!l.startsWith('#'));
+  const limDia=REG.jornadaDiaria*60, limE50=REG.limExtra50*60;
+  for(const ln of linhas){
+    const tk=ln.split(/[\s;,\t]+/).filter(Boolean); const d=normData(tk[0]);
+    if(!d){inc.push('Linha ignorada — data inválida: "'+ln+'"');continue;}
+    let mins=[]; for(const x of tk.slice(1)){const v=minutos(x); if(v===null)inc.push(d+': horário inválido "'+x+'" ignorado.'); else mins.push(v);}
+    if(mins.length%2){inc.push(d+': marcação ímpar — última batida descartada.');mins.pop();}
+    if(!mins.length){inc.push(d+': sem marcação válida.');continue;}
+    let md=0,nd=0;
+    for(let i=0;i<mins.length;i+=2){const en=mins[i],sa=mins[i+1];if(sa<=en){inc.push(d+': saída ≤ entrada — par descartado.');continue;}md+=sa-en;nd+=noturnos(en,sa);}
+    if(md===0)continue; trab+=md;not+=nd;
+    if(md>limDia){const ex=md-limDia,a=Math.min(ex,limE50);e50+=a;e100+=ex-a;} else if(md<limDia) falta+=limDia-md;
+  }
+  const h=m=>Math.round(m/60*100)/100;
+  return {trab:h(trab),not:h(not),e50:h(e50),e100:h(e100),falta:h(falta),inc};
+}
+function calcINSS(base){if(base<=0)return 0;const teto=REG.inss[REG.inss.length-1][0];const b=Math.min(base,teto);let ant=0,c=0;for(const[ate,al]of REG.inss){const p=Math.min(b,ate)-ant;if(p>0)c+=p*al;ant=ate;if(b<=ate)break;}return r2(c);}
+function calcIRRF(base){if(base<=0)return{v:0,al:0};const f=REG.irrf.find(x=>base<=x[0])||REG.irrf[REG.irrf.length-1];return{v:Math.max(0,r2(base*f[1]-f[2])),al:f[1]};}
+
+function calcular(){
+  const sal=+document.getElementById('f-sal').value;
+  const reg=document.getElementById('f-reg').value;
+  const dep=+document.getElementById('f-dep').value||0;
+  const he=+document.getElementById('f-he').value;
+  const ap=apurar(document.getElementById('f-ponto').value);
+  const vh=sal/REG.jornadaMensal;
+  const V=[];
+  V.push(['001','Salário base','P','220h',r2(sal),'Salário contratual do mês (mensalista).']);
+  const v50=r2(ap.e50*vh*(1+he)); if(ap.e50>0)V.push(['010','Horas extras '+Math.round(he*100)+'%','P',ap.e50+'h',v50,'Ponto (R05): '+ap.e50+'h × valor-hora × '+(1+he).toFixed(2)+' (CCT R01).']);
+  const v100=r2(ap.e100*vh*(1+REG.percHE100)); if(ap.e100>0)V.push(['011','Horas extras 100%','P',ap.e100+'h',v100,'Ponto (R05): excedente diário × valor-hora × 2.00.']);
+  const vno=r2(ap.not*vh*REG.adNoturno); if(ap.not>0)V.push(['020','Adicional noturno','P',ap.not+'h',vno,'Ponto (R05): '+ap.not+'h noturnas × valor-hora × 0.20.']);
+  const vfa=r2(ap.falta*vh); if(ap.falta>0)V.push(['500','Faltas/atrasos','D',ap.falta+'h',vfa,'Ponto (R05): déficit de '+ap.falta+'h × valor-hora.']);
+  const baseINSS=Math.max(0,r2(sal+v50+v100+vno-vfa));
+  const inss=calcINSS(baseINSS); const rot=reg==='ESTATUTARIO'?'Previdência (RPPS)':'INSS';
+  V.push(['600',rot,'D','base '+baseINSS.toFixed(2),inss,rot+' progressivo por faixas sobre a base tributável.']);
+  const baseIRRF=Math.max(0,r2((sal+v50+v100+vno-vfa)-inss-dep*REG.depDed));
+  const ir=calcIRRF(baseIRRF); V.push(['610','IRRF','D',Math.round(ir.al*100)+'%',ir.v,'IRRF sobre base '+baseIRRF.toFixed(2)+' (bruto − '+rot+' − '+dep+' dep.).']);
+  let fgts=0; if(reg==='CLT'){fgts=r2(baseINSS*REG.fgts);V.push(['900','FGTS (informativo)','I','8%',fgts,'Depósito do empregador — não desconta do líquido.']);}
+  const prov=r2(V.filter(v=>v[2]==='P').reduce((s,v)=>s+v[4],0));
+  const desc=r2(V.filter(v=>v[2]==='D').reduce((s,v)=>s+v[4],0));
+  const brl=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const cor={P:'#68d391',D:'#f39b9b',I:'#8bb6ee'};
+  let html='<tr><th>Verba</th><th>Ref.</th><th class="num">Valor</th><th>Regra</th></tr>';
+  for(const v of V) html+=`<tr><td><b style="color:${cor[v[2]]}">${v[0]}</b> ${v[1]}</td><td class="muted">${v[3]}</td><td class="num">${v[2]==='D'?'-':''}${brl(v[4])}</td><td class="explain">${v[5]}</td></tr>`;
+  html+=`<tr class="totrow"><td colspan="2">Proventos</td><td class="num">${brl(prov)}</td><td></td></tr>`;
+  html+=`<tr class="totrow"><td colspan="2">Descontos</td><td class="num" style="color:#f39b9b">-${brl(desc)}</td><td></td></tr>`;
+  html+=`<tr class="totrow"><td colspan="2" style="color:#fff">Líquido a receber</td><td class="num" style="color:#68d391">${brl(r2(prov-desc))}</td><td></td></tr>`;
+  document.getElementById('f-body').innerHTML=html;
+  const inc=document.getElementById('f-incons');
+  inc.innerHTML = ap.inc.length ? '<div class="note"><b>Inconsistências do ponto tratadas (R05):</b><ul class="clean">'+ap.inc.map(i=>'<li>'+i+'</li>').join('')+'</ul></div>' : '<div class="note">Nenhuma inconsistência no ponto.</div>';
+}
+
+// ---------- Matriz ----------
+const MATRIZ=[
+ ['R01','Folha','Regra CCT/ACT no cálculo','ok'],['R02','Folha','Tempo de serviço × frequência','bl-'],
+ ['R03','Folha','Evento ao eSocial','wait'],['R04','Folha','Jornadas de trabalho','bl-'],
+ ['R05','Folha','Ponto com erros → holerite','ok'],['R06','Folha','Assinatura do espelho de ponto','bl-'],
+ ['R07','Folha','Férias + provisões','bl-'],['R08','Folha','Salário retroativo + trilha','bl-'],
+ ['R09','Cap. Humano','Curso de capacitação','bl-'],['R10','Cap. Humano','Avaliação do empregado','bl-'],
+ ['R11','Cap. Humano','Ausências × benefícios','bl-'],['R12','Cap. Humano','Beneficiário + reembolso','bl-'],
+ ['R13','Cap. Humano','Dependente','bl-'],['R14','Cap. Humano','Solicitação de benefício','bl-'],
+ ['R15','Cap. Humano','Estagiário + eSocial','wait'],['R16','Financeiro','Orçamento + forecast','bl-'],
+ ['R17','Financeiro','Bloqueio orçamentário','bl-'],['R18','Financeiro','Conciliação OFX','ok'],
+ ['R19','Financeiro','Viabilidade (VPL/TIR)','bl-'],['R20','Compras','3-way matching','bl-'],
+ ['R21','Compras','Portal do fornecedor','bl-'],['R22','Compras','Empenho+contábil+patrimônio','bl-'],
+ ['R23','Contratos','Reajuste IPC-FIPE + alerta','bl-'],['R24','Interop.','API REST → BI','bl-'],
+ ['R25','Interop.','Drill-down dashboard','bl-'],['R26','Interface','Responsivo mobile','bl-'],
+ ['R27','Financeiro','SIAFEM/SIGEFE','ok'],['R28','Interface','Alerta de contrato','bl-'],
+ ['R29','Workflow','Fluxo de aprovação','bl-'],['R30','LGPD','Anonimização','bl-'],
+ ['R31','Segurança','TLS/HTTPS','bl-'],['R32','Segurança','Acesso por perfil','bl-'],
+ ['R33','Segurança','Segregação de perfis','bl-'],['R34','Segurança','Trilha de auditoria','bl-'],
+ ['R35','Segurança','SSO SAML/OIDC','bl-'],['R36','Performance','Acesso simultâneo','bl-'],
+ ['R37','Interface','100% navegador','bl-'],['R38','Interop.','Dashboard configurável','bl-'],
+ ['R39','Workflow','Formulário eletrônico','bl-'],['R40','Ambientes','Prod × Homolog','bl-'],
+ ['R41','Ambientes','Promoção de config','bl-'],['R42','Segurança','ISO 27001 / SOC 2','bl-']
+];
+const stMap={ok:['ok','Pronto'],wait:['bl','Aguardando e-CNPJ'],'bl-':['mut','Backlog']};
+let mh='<tr><th>ID</th><th>Área</th><th>Requisito</th><th>Status</th></tr>';
+for(const [id,area,req,st] of MATRIZ){const s=stMap[st];mh+=`<tr><td><b>${id}</b></td><td class="muted">${area}</td><td>${req}</td><td><span class="pill ${s[0]}">${s[1]}</span></td></tr>`;}
+document.getElementById('m-tab').innerHTML=mh;
+
+// perfil muda o "ambiente" texto? apenas demonstrativo (R32/R33)
+document.getElementById('perfil').addEventListener('change',e=>{
+  // demonstra segregação: VIEWER não vê botões de ação
+  const viewer = e.target.value==='VIEWER';
+  document.querySelectorAll('.btn').forEach(b=>b.style.display = viewer && !b.getAttribute('onclick') ? 'none':'');
+});
+
+calcular();
+</script>
+</body>
+</html>

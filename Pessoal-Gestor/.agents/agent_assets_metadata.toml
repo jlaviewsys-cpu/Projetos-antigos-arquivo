@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "Y5HvA8P9pZFe6YCs7Bm0O"
+uri = "file://attached_assets/poc/Roteiro%20de%20Demonstracao%20-%20PoC%20DP%20Master%20ViewSys.pdf"
+type = "pdf"
+title = "Roteiro de Demonstração ao Vivo (PoC)"
+description = "Roteiro passo a passo, com preparação prévia, 8 etapas de demonstração e matriz de comprovação de requisitos."
+
+[[outputs]]
+id = "a9mkrMdO1Xv8bFrHFK6Gg"
+uri = "file://attached_assets/poc/Relatorio%20de%20Prova%20de%20Conceito%20-%20DP%20Master%20ViewSys.pdf"
+type = "pdf"
+title = "Relatório de Prova de Conceito (PDF)"
+description = "Documento formal: sumário executivo, escopo funcional, segurança, arquitetura, limitações e conclusão."

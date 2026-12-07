@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GestaoSaaS — Módulos e Requisitos do Edital</title>
+<style>
+  :root {
+    --bg: #eef0f3;
+    --surface: #ffffff;
+    --surface-2: #f7f3ea;
+    --ink: #101c33;
+    --ink-soft: #4a5468;
+    --ink-faint: #7c8598;
+    --border: #dde1e8;
+    --border-soft: #e8eaef;
+    --brass: #9a742a;
+    --brass-ink: #7a5c20;
+    --sela: #1b6b57;
+    --sela-bg: #e8f2ee;
+    --alerta: #a8391f;
+    --alerta-bg: #f8ece8;
+    --backlog: #6b5a1f;
+    --backlog-bg: #f6f0dd;
+    --radius: 0.5rem;
+    --serif: Iowan Old Style, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", "Consolas", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1524;
+      --surface: #101c33;
+      --surface-2: #16233d;
+      --ink: #e9edf5;
+      --ink-soft: #b1bbd0;
+      --ink-faint: #7f8bab;
+      --border: #263455;
+      --border-soft: #1c2a48;
+      --brass: #c7a44a;
+      --brass-ink: #d9bc72;
+      --sela: #4fbb9c;
+      --sela-bg: #10352c;
+      --alerta: #e0684a;
+      --alerta-bg: #3a1c15;
+      --backlog: #d8c374;
+      --backlog-bg: #35300f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b1524;
+    --surface: #101c33;
+    --surface-2: #16233d;
+    --ink: #e9edf5;
+    --ink-soft: #b1bbd0;
+    --ink-faint: #7f8bab;
+    --border: #263455;
+    --border-soft: #1c2a48;
+    --brass: #c7a44a;
+    --brass-ink: #d9bc72;
+    --sela: #4fbb9c;
+    --sela-bg: #10352c;
+    --alerta: #e0684a;
+    --alerta-bg: #3a1c15;
+    --backlog: #d8c374;
+    --backlog-bg: #35300f;
+  }
+  :root[data-theme="light"] {
+    --bg: #eef0f3;
+    --surface: #ffffff;
+    --surface-2: #f7f3ea;
+    --ink: #101c33;
+    --ink-soft: #4a5468;
+    --ink-faint: #7c8598;
+    --border: #dde1e8;
+    --border-soft: #e8eaef;
+    --brass: #9a742a;
+    --brass-ink: #7a5c20;
+    --sela: #1b6b57;
+    --sela-bg: #e8f2ee;
+    --alerta: #a8391f;
+    --alerta-bg: #f8ece8;
+    --backlog: #6b5a1f;
+    --backlog-bg: #f6f0dd;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--brass); color: var(--surface); }
+
+  .page {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+  }
+
+  /* ---------- header ---------- */
+  header.hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2.25rem 2.25rem 2rem;
+    margin-bottom: 2rem;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--brass-ink);
+    font-weight: 600;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 2.1rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0.5rem 0 0.6rem;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+  .lede {
+    font-size: 1rem;
+    color: var(--ink-soft);
+    max-width: 62ch;
+    margin: 0 0 1.75rem;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) - 2px);
+    overflow: hidden;
+  }
+  .stat {
+    background: var(--surface);
+    padding: 0.9rem 1rem;
+  }
+  .stat .n {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .stat .n.brass { color: var(--brass-ink); }
+  .stat .n.sela { color: var(--sela); }
+  .stat .n.backlog { color: var(--backlog); }
+  .stat .l {
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 0.15rem;
+  }
+
+  /* ---------- toc ---------- */
+  nav.toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.6rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  nav.toc a {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    transition: border-color 0.15s, color 0.15s;
+  }
+  nav.toc a:hover, nav.toc a:focus-visible {
+    border-color: var(--brass);
+    color: var(--brass-ink);
+    outline: none;
+  }
+
+  /* ---------- sections ---------- */
+  section.area { margin-bottom: 2.75rem; }
+  .area-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--ink);
+  }
+  h2 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 1.3rem;
+    margin: 0;
+    color: var(--ink);
+    scroll-margin-top: 1.5rem;
+  }
+  .area-count {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+
+  .cards { display: flex; flex-direction: column; gap: 0.65rem; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.15rem;
+  }
+  .card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .card-title {
+    font-weight: 600;
+    font-size: 0.98rem;
+    color: var(--ink);
+  }
+  .route {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+  }
+  .reqs { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .req-pill {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--brass-ink);
+    white-space: nowrap;
+  }
+  .desc {
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    margin: 0 0 0.55rem;
+  }
+  .atende {
+    font-size: 0.85rem;
+    color: var(--ink);
+    background: var(--surface-2);
+    border-left: 3px solid var(--brass);
+    padding: 0.55rem 0.75rem;
+    border-radius: 0 4px 4px 0;
+  }
+  .atende b { color: var(--brass-ink); font-weight: 600; }
+
+  /* ---------- mecanismos + backlog ---------- */
+  .mech-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 0.65rem;
+  }
+  .mech {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.9rem 1.05rem;
+  }
+  .mech-top { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
+  .mech-title { font-weight: 600; font-size: 0.92rem; }
+  .mech p { font-size: 0.84rem; color: var(--ink-soft); margin: 0; }
+
+  .pill-status {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 0.1rem 0.45rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .pill-status.ok { background: var(--sela-bg); color: var(--sela); }
+  .pill-status.backlog { background: var(--backlog-bg); color: var(--backlog); }
+
+  .backlog-card {
+    background: var(--backlog-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.15rem;
+  }
+  .backlog-card + .backlog-card { margin-top: 0.65rem; }
+  .backlog-card .card-title { color: var(--ink); }
+  .backlog-card .desc { color: var(--ink); opacity: 0.85; }
+
+  footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 640px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    header.hero { padding: 1.5rem 1.25rem; }
+    h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="eyebrow">GestaoSaaS · Nexum · Rastreabilidade de requisitos</div>
+    <h1>Módulos do sistema e sua correspondência com o edital SPPREV</h1>
+    <p class="lede">
+      Todo requisito da matriz técnica (R01–R53) mapeado para o módulo que o atende, o que esse
+      módulo faz e como a exigência do edital é cumprida na prática — dado real, sem base
+      pré-alimentada.
+    </p>
+    <div class="stats">
+      <div class="stat"><div class="n">53</div><div class="l">Requisitos da matriz</div></div>
+      <div class="stat"><div class="n sela">51</div><div class="l">Atendidos</div></div>
+      <div class="stat"><div class="n backlog">2</div><div class="l">Em backlog</div></div>
+      <div class="stat"><div class="n brass">96,2%</div><div class="l">Cobertura</div></div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#geral">Geral</a>
+    <a href="#rh">Folha e RH</a>
+    <a href="#financeiro">Orçamento e financeiro</a>
+    <a href="#contabil">Contabilidade e integrações</a>
+    <a href="#compras">Compras e contratos</a>
+    <a href="#governanca">Governança e plataforma</a>
+    <a href="#transversais">Mecanismos transversais</a>
+    <a href="#backlog">Backlog</a>
+  </nav>
+
+  <section class="area" id="geral">
+    <div class="area-head"><h2>Geral</h2><span class="area-count">1 módulo</span></div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-top">
+          <span class="card-title">Visão geral</span>
+          <span class="route">/</span>
+        </div>
+        <p class="desc">Painel operacional consolidado: KPIs calculados a partir dos dados reais (saldo de empenhos, patrimônio, notas pendentes, eventos eSocial rejeitados) e um card de pendências que reúne divergências, rejeições e alertas de todos os módulos — incluindo o alerta de vencimento de contrato.</p>
+        <div class="atende">Não é requisito isolado — é a porta de entrada que reúne o resultado de vários módulos, incluindo o wiring do <b>R28</b> (alerta de vencimento no dashboard).</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="area" id="rh">
+    <div class="area-head"><h2>Folha e recursos humanos</h2><span class="area-count">15 módulos</span></div>
+    <div class="cards">
+
+      <div class="card">
+        <div class="card-top"><span class="card-title">Folha de pagamento</span><span class="route">/folha</span></div>
+        <div class="reqs"><span class="req-pill">R01</span><span class="req-pill">R05</span><span class="req-pill">R08</span></div>
+        <p class="desc">Parametriza regras de CCT/ACT, importa ponto do mês (com erros propositais tratados sem quebrar o cálculo) e calcula o holerite explicando cada verba. Alterações salariais retroativas ficam versionadas numa trilha própria.</p>
+        <div class="atende"><b>R01</b> parametrização de regra derivada de CCT/ACT · <b>R05</b> importação de marcações com erro e validação do tratamento · <b>R08</b> alteração salarial retroativa com versionamento visível.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><span class="card-title">Jornadas de trabalho</span><span class="route">/jornadas</span></div>
+        <div class="reqs"><span class="req-pill">R04</span></div>
+        <p class="desc">Cadastro de jornadas de trabalho (dias da semana, horário de entrada/saída, carga horária semanal), vinculável a qualquer empregado.</p>
+        <div class="atende"><b>R04</b> cadastro de diversas jornadas de trabalho, com dado informado na hora.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><span class="card-title">Assinatura do espelho de ponto</span><span class="route">/assinaturas</span></div>
+        <div class="reqs"><span class="req-pill">R06</span></div>
+        <p class="desc">Empregado e chefia assinam eletronicamente o espelho de ponto de uma competência; uma mesma assinatura (empregado/competência/papel) não pode se repetir.</p>
+        <div class="atende"><b>R06</b> assinatura eletrônica do espelho de ponto pelo próprio sistema.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><span class="card-title">Certidão de tempo de serviço</span><span class="route">/certidao-tempo-servico</span></div>
+        <div class="reqs"><span class="req-pill">R02</span></div>
+        <p class="desc">Gera a certidão a partir da contagem real de tempo de serviço, integrada ao módulo de frequência — dias de ausência injustificada não contam.</p>
+        <div class="atende"><b>R02</b> emissão da certidão com integração real à frequência, não um documento estático.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><span class="card-title">Férias e provisões</span><span class="route">/ferias</span></div>
+        <div class="reqs"><span class="req-pill">R07</span></div>
+        <p class="desc">Registra o acúmulo mensal de provisão e programa férias — o pagamento é bloqueado se a provisão acumulada não cobrir o valor devido.</p>
+        <div class="atende"><b>R07</b> simulação de programação de férias com atualização real das provisões.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><span class="card-title">Ausências e benefícios</span><span class="route">/ausencias</span></div>
+        <div class="reqs"><span class="req-pill">R11</span></div>
+        <p class="desc">Registra ausências e recalcula o impacto no benefício mensal ao vivo — a regra de quais tipos de ausência descontam é parametrizável.</p>
+        <div class="atende"><b>R11</b> ausência registrada reflete de verdade no cálculo do benefício, não é só um cadastro solto.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><span class="card-title">Portal de autoatendimento</span><span class="route">/autoatendimento</span></div>
+        <div class="reqs"><span class="req-pill">R48</span><span class="req-pill">R14</span></div>
+        <p class="desc">Colaborador registra uma solicitação (férias, declaração, alteração cadastral, benefício); um gestor decide. Segregação de funções aplicada no código: quem solicitou nunca pode decidir a própria solicitação, e toda rejeição exige justificativa.</p>
+        <div class="atende"><b>R48</b> portal de self-service completo · <b>R14</b> solicitação de benefício pelo empregado reaproveita o mesmo fluxo — sem tabela nova, mesma segregação de funções.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><span class="card-title">Recrutamento e seleção</span><span class="route">/recrutamento</span></div>
+        <div class="reqs"><span class="req-pill">R44</span></div>
+        <p class="desc">Fluxo vaga → inscrição → triagem → seleção → admissão, com máquina de estados que bloqueia pular etapa.</p>
+        <div class="atende"><b>R44</b> processo seletivo completo do escopo ampliado do produto de portfólio.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><span class="card-title">Carreira e mobilidade</span><span class="route">/carreira</span></div>
+        <div class="reqs"><span class="req-pill">R45</span></div>
+        <p class="desc">Planos de carreira com progressão calculada pelo tempo real no nível, e mobilidade entre setores sem mexer em salário.</p>
+        <div class="atende"><b>R45</b> gestão de carreira do escopo ampliado do produto de portfólio.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><span class="card-title">Avaliação DISC</span><span class="route">/disc</span></div>
+        <div class="reqs"><span class="req-pill">R46</span></div>
+        <p class="desc">Instrumento comportamental forced-choice — pontuação e perfil calculados a partir das respostas reais submetidas.</p>
+        <div class="atende"><b>R46</b> avaliação comportamental do escopo ampliado do produto de portfólio.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><span class="card-title">Benefícios específicos</span><span class="route">/beneficios</span></div>
+        <div class="reqs"><span class="req-pill">R47</span></div>
+        <p class="desc">Auxílio creche, assistência médica, estágio e SST — status de vigência calculado ao vivo, não uma tabela estática.</p>
+        <div class="atende"><b>R47</b> tipos específicos de benefício do escopo ampliado do produto de portfólio.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><span class="card-title">Cursos de capacitação</span><span class="route">/capacitacao</span></div>
+        <div class="reqs"><span class="req-pill">R09</span></div>
+        <p class="desc">Cadastro de curso e inscrição de empregado, bloqueada automaticamente quando o número de vagas é atingido (conta os inscritos reais).</p>
+        <div class="atende"><b>R09</b> cadastro de curso de capacitação com controle real de vagas.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><span class="card-title">Avaliação de desempenho</span><span class="route">/avaliacao-desempenho</span></div>
+        <div class="reqs"><span class="req-pill">R10</span></div>
+        <p class="desc">Critérios e pesos informados na hora; a nota final é a média ponderada calculada a partir do que foi submetido — nunca um valor fixo.</p>
+        <div class="atende"><b>R10</b> processo de avaliação do empregado com cálculo real, não hardcoded.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><span class="card-title">Dependentes</span><span class="route">/dependentes</span></div>
+        <div class="reqs"><span class="req-pill">R13</span></div>
+        <p class="desc">Cadastro de dependente (nome, nascimento, parentesco) com idade calculada em tempo real a partir da data informada.</p>
+        <div class="atende"><b>R13</b> cadastro de dependente para fins de IRRF/benefícios.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><span class="card-title">Beneficiários e reembolsos</span><span class="route">/beneficiarios</span></div>
+        <div class="reqs"><span class="req-pill">R12</span></div>
+        <p class="desc">Cadastro de beneficiário com CPF validado pelo algoritmo padrão de dígitos verificadores, e envio de documento comprobatório para solicitação de reembolso.</p>
+        <div class="atende"><b>R12</b> cadastro de beneficiário e envio de documento para reembolso, com validação real de CPF.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="area" id="financeiro">
+    <div class="area-head"><h2>Orçamento e financeiro</h2><span class="area-count">4 módulos</span></div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-top"><span class="card-title">Cenário orçamentário</span><span class="route">/orcamento</span></div>
+        <div class="reqs"><span class="req-pill">R16</span><span class="req-pill">R17</span></div>
+        <p class="desc">Orçamento anual, rolling forecast (Orçado × Realizado × Previsto) e bloqueio/reserva orçamentária para solicitações de compra que excedem o saldo disponível.</p>
+        <div class="atende"><b>R16</b> cenário orçamentário com novos índices · <b>R17</b> compra que excede saldo é bloqueada de verdade, não é um aviso cosmético.</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">Viabilidade econômica</span><span class="route">/viabilidade</span></div>
+        <div class="reqs"><span class="req-pill">R19</span></div>
+        <p class="desc">Premissas de investimento (aporte, fluxos de caixa, TMA) informadas na hora, com cálculo de VPL, TIR e Payback simples/descontado.</p>
+        <div class="atende"><b>R19</b> viabilidade calculada a partir de premissas arbitrárias, nunca um resultado fixo.</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">Contratos</span><span class="route">/contratos</span></div>
+        <div class="reqs"><span class="req-pill">R23</span></div>
+        <p class="desc">Reajuste por índice (ex.: IPC-FIPE), marcos contratuais e alerta de vencimento parametrizável — base de dados também reaproveitada pelo alerta do dashboard (R28).</p>
+        <div class="atende"><b>R23</b> contrato com reajuste e alerta de vencimento, calculado contra a data real de hoje.</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">Conciliação bancária</span><span class="route">/conciliacao</span></div>
+        <div class="reqs"><span class="req-pill">R18</span></div>
+        <p class="desc">Importa um extrato OFX desconhecido (fornecido na hora) e categoriza os lançamentos automaticamente por regras de similaridade.</p>
+        <div class="atende"><b>R18</b> importação de OFX arbitrário com categorização automática demonstrável.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="area" id="contabil">
+    <div class="area-head"><h2>Contabilidade e integrações</h2><span class="area-count">8 módulos</span></div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-top"><span class="card-title">SIAFEM</span><span class="route">/siafem</span></div>
+        <div class="reqs"><span class="req-pill">R27</span></div>
+        <p class="desc">Monitor de envio e retorno da liquidação de despesa ao SIAFEM/SIGEFE (fluxo simulado, conforme previsto no próprio edital).</p>
+        <div class="atende"><b>R27</b> simulação de envio de liquidação com tela de status de envio/retorno.</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">eSocial</span><span class="route">/esocial</span></div>
+        <div class="reqs"><span class="req-pill">R03</span><span class="req-pill">R15</span></div>
+        <p class="desc">Gera, assina digitalmente (e-CNPJ A1) e envia à homologação os eventos S-2220 (exame ocupacional) e S-2300 (estagiário/trabalhador sem vínculo).</p>
+        <div class="atende"><b>R03</b> lançamento e envio do S-2220 · <b>R15</b> cadastro de estagiário e envio do S-2300.</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">Liquidação integrada</span><span class="route">/r22</span></div>
+        <div class="reqs"><span class="req-pill">R22</span></div>
+        <p class="desc">Liquidar a nota fiscal de um bem permanente dispara, na mesma transação: baixa de empenho, lançamento contábil e incorporação patrimonial.</p>
+        <div class="atende"><b>R22</b> os três efeitos acontecem juntos e atomicamente — não em telas separadas.</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">Conferência fiscal</span><span class="route">/r20</span></div>
+        <div class="reqs"><span class="req-pill">R20</span></div>
+        <p class="desc">Triplo check entre pedido, nota fiscal e recebimento — divergência de quantidade ou valor bloqueia a liquidação.</p>
+        <div class="atende"><b>R20</b> NF com divergência é bloqueada de fato (3-way matching real).</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">Dashboard de liquidações</span><span class="route">/r25</span></div>
+        <div class="reqs"><span class="req-pill">R25</span></div>
+        <p class="desc">Indicadores macro calculados no backend, com drill-down até a nota fiscal, o empenho e o bem incorporado específicos.</p>
+        <div class="atende"><b>R25</b> drill-down real do indicador até o documento de origem.</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">API de exportação para BI</span><span class="route">/bi</span></div>
+        <div class="reqs"><span class="req-pill">R24</span></div>
+        <p class="desc">Catálogo de datasets (empregados, contratos, empenhos, notas fiscais, patrimônio) em JSON, com URL pronta para o conector Web do Power BI/Excel.</p>
+        <div class="atende"><b>R24</b> chamada de API REST para extração de dados por ferramenta de BI de terceiros.</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">Painéis com filtros salvos</span><span class="route">/paineis</span></div>
+        <div class="reqs"><span class="req-pill">R38</span></div>
+        <p class="desc">Monta um filtro (campo/operador/valor) sobre qualquer dataset e salva a definição — os dados são sempre buscados ao vivo quando o painel é reaberto, nunca uma cópia congelada.</p>
+        <div class="atende"><b>R38</b> painel em tempo real com filtros pedidos na hora, e salvos para reuso.</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">Formulários</span><span class="route">/formularios</span></div>
+        <div class="reqs"><span class="req-pill">R39</span></div>
+        <p class="desc">Form builder genérico — campos arbitrários (texto/número/data/seleção); publicar já deixa disponível para resposta imediata.</p>
+        <div class="atende"><b>R39</b> criação e publicação de formulário para uso imediato, com resposta de teste.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="area" id="compras">
+    <div class="area-head"><h2>Compras e contratos</h2><span class="area-count">2 módulos</span></div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-top"><span class="card-title">Licitação e pregão</span><span class="route">/licitacao</span></div>
+        <div class="reqs"><span class="req-pill">R43</span></div>
+        <p class="desc">O órgão conduz sua própria licitação: edital com itens, sessão de lances, ata, homologação e adjudicação.</p>
+        <div class="atende"><b>R43</b> licitação e pregão eletrônico interno do escopo ampliado do produto de portfólio.</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">Protocolo e tramitação</span><span class="route">/protocolo</span></div>
+        <div class="reqs"><span class="req-pill">R53</span></div>
+        <p class="desc">Autuação com numeração automática, tramitação entre setores e controle de prazo calculado em tempo real.</p>
+        <div class="atende"><b>R53</b> protocolo e tramitação de processos do escopo ampliado do produto de portfólio.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="area" id="governanca">
+    <div class="area-head"><h2>Governança e plataforma</h2><span class="area-count">6 módulos</span></div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-top"><span class="card-title">GRC — governança e compliance</span><span class="route">/grc</span></div>
+        <div class="reqs"><span class="req-pill">R52</span><span class="req-pill">R21</span><span class="req-pill">R34</span></div>
+        <p class="desc">Portal do fornecedor (habilitação por CND válida, upload de NF) e trilha de auditoria transversal — consulta o audit_log gravado por todo o sistema, filtrável por entidade e id.</p>
+        <div class="atende"><b>R52</b> módulo de GRC dedicado · <b>R21</b> fornecedor envia NF e atualiza CND vencida · <b>R34</b> histórico de vida do documento (criou/aprovou/pagou) via trilha filtrada.</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">Motor de workflow</span><span class="route">/workflow</span></div>
+        <div class="reqs"><span class="req-pill">R50</span><span class="req-pill">R29</span><span class="req-pill">R26</span></div>
+        <p class="desc">Define um fluxo com etapas de aprovação em ordem e instancia contra qualquer entidade de qualquer módulo — genérico, reutilizável. Em telas reduzidas, a lista vira cards empilhados com botões de largura total.</p>
+        <div class="atende"><b>R50</b> motor de workflow/BPM genérico · <b>R29</b> fluxo de aprovação com alçadas publicado em tempo real · <b>R26</b> acesso responsivo em dispositivo móvel para aprovar.</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">Motor de integrações</span><span class="route">/integracoes</span></div>
+        <div class="reqs"><span class="req-pill">R51</span></div>
+        <p class="desc">Cadastra um conector (webhook ou simulado) com configuração em JSON e executa com payload arbitrário — arquitetura plugável, novo tipo não exige nova tela.</p>
+        <div class="atende"><b>R51</b> motor de integrações plugável do escopo ampliado do produto de portfólio.</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">Dashboards preditivos</span><span class="route">/preditivo</span></div>
+        <div class="reqs"><span class="req-pill">R49</span></div>
+        <p class="desc">Regressão linear sobre série histórica arbitrária, projetando períodos futuros e classificando a tendência (alta/queda/estável).</p>
+        <div class="atende"><b>R49</b> dashboards preditivos do escopo ampliado do produto de portfólio.</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">LGPD — anonimização</span><span class="route">/lgpd</span></div>
+        <div class="reqs"><span class="req-pill">R30</span></div>
+        <p class="desc">Anonimiza campos de dado pessoal (nome, CPF, matrícula) de um registro indicado, restrito a uma allowlist por entidade; grava antes/depois num relatório de auditoria dedicado.</p>
+        <div class="atende"><b>R30</b> anonimização/exclusão lógica de um registro indicado, com relatório de auditoria da execução.</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">Log de acessos e desempenho</span><span class="route">/performance</span></div>
+        <div class="reqs"><span class="req-pill">R36</span></div>
+        <p class="desc">Mede a duração real de cada requisição à API; relatório com tempo médio, P95 e taxa de erro, suportando múltiplos perfis operando ao mesmo tempo.</p>
+        <div class="atende"><b>R36</b> log de acessos e relatório de tempo de resposta sob múltiplos logins simultâneos.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="area" id="transversais">
+    <div class="area-head"><h2>Mecanismos transversais</h2><span class="area-count">6 requisitos — não são uma tela própria</span></div>
+    <div class="mech-grid">
+      <div class="mech">
+        <div class="mech-top"><span class="mech-title">Perfil de acesso</span><span class="pill-status ok">Atende</span></div>
+        <p><span class="req-pill" style="margin-right:.35rem">R32</span><span class="req-pill">R33</span> Seletor no header (ADMIN/RH/FINANCEIRO/AUDITOR/RESTRITO). Perfil restrito não vê nem acessa Folha; auditor tem toda escrita bloqueada globalmente, só leitura.</p>
+      </div>
+      <div class="mech">
+        <div class="mech-top"><span class="mech-title">HTTPS / TLS</span><span class="pill-status ok">Atende</span></div>
+        <p><span class="req-pill">R31</span> Garantia automática da plataforma Vercel — certificado válido (TLS 1.2+/1.3) em todo domínio, sem configuração manual.</p>
+      </div>
+      <div class="mech">
+        <div class="mech-top"><span class="mech-title">Certificações de segurança</span><span class="pill-status ok">Atende</span></div>
+        <p><span class="req-pill">R42</span> Declaração do Data Center: Vercel e Supabase, provedores de toda a infraestrutura, têm atestação SOC 2 Type II vigente.</p>
+      </div>
+      <div class="mech">
+        <div class="mech-top"><span class="mech-title">Fluxo de deploy</span><span class="pill-status ok">Atende</span></div>
+        <p><span class="req-pill">R41</span> Documentado em DEPLOY.md: branch → PR → preview isolado (HTTPS) → review → squash-merge → produção automática.</p>
+      </div>
+      <div class="mech">
+        <div class="mech-top"><span class="mech-title">Arquitetura 100% web</span><span class="pill-status ok">Atende</span></div>
+        <p><span class="req-pill">R37</span> Next.js/React puro do primeiro ao último módulo — nenhum plugin, applet ou runtime Java em nenhum ponto do sistema.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="area" id="backlog">
+    <div class="area-head"><h2>Backlog — decisão externa ao código</h2><span class="area-count">2 requisitos</span></div>
+    <div class="backlog-card">
+      <div class="card-top"><span class="card-title">R35 — Autenticação via provedor externo (SSO)</span><span class="pill-status backlog">Backlog</span></div>
+      <p class="desc">Exige registrar um app OAuth real num provedor de identidade externo (Azure AD ou Google) — credenciais que não existem neste ambiente de demonstração. Não é uma lacuna de código: fica pronto assim que essa infraestrutura for contratada.</p>
+    </div>
+    <div class="backlog-card">
+      <div class="card-top"><span class="card-title">R40 — Bases de produção e homologação isoladas</span><span class="pill-status backlog">Backlog</span></div>
+      <p class="desc">A camada de aplicação já é isolada (cada branch ganha um preview deployment HTTPS próprio no Vercel), mas o banco Supabase hoje é um único projeto compartilhado entre produção e previews. Fechar de verdade exige Supabase Preview Branches (recurso pago) ou um segundo projeto Supabase — decisão de custo, não de código.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>GestaoSaaS — produto de carteira Nexum · origem PoC SPPREV 90011/2026</span>
+    <span>Gerado em 2026-07-28 · 51/53 requisitos (96,2%)</span>
+  </footer>
+
+</div>
+</body>
+</html>

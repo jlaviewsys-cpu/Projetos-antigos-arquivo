@@ -1,0 +1,28 @@
+kind = "slides"
+previewPath = "/poc-dp-master/"
+title = "PoC DP Master ViewSys"
+description = "Apresentação da Prova de Conceito do DP Master ViewSys, sistema de gestão de departamento pessoal para conselhos profissionais: escopo funcional, segurança, roteiro da demonstração ao vivo e conclusão."
+version = "1.0.0"
+id = "artifacts/poc-dp-master"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/poc-dp-master/" ]
+localPort = 24782
+
+[services.development]
+run = "pnpm --filter @workspace/poc-dp-master run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/poc-dp-master", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/poc-dp-master/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24782"
+BASE_PATH = "/poc-dp-master/"

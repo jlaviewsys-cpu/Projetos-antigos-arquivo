@@ -1,0 +1,58 @@
+[
+  {
+    "id": "6f1c2a9e-4b3d-4c5e-8f7a-1a2b3c4d5e01",
+    "position": 1,
+    "filepath": "src/pages/slides/Capa.tsx",
+    "title": "Capa",
+    "description": "Abertura da Prova de Conceito do DP Master ViewSys",
+    "speakerNotes": ""
+  },
+  {
+    "id": "6f1c2a9e-4b3d-4c5e-8f7a-1a2b3c4d5e02",
+    "position": 2,
+    "filepath": "src/pages/slides/Objetivo.tsx",
+    "title": "Objetivo da PoC",
+    "description": "O que a demonstração comprova",
+    "speakerNotes": ""
+  },
+  {
+    "id": "6f1c2a9e-4b3d-4c5e-8f7a-1a2b3c4d5e03",
+    "position": 3,
+    "filepath": "src/pages/slides/Escopo.tsx",
+    "title": "Escopo funcional",
+    "description": "Módulos integrados do sistema",
+    "speakerNotes": ""
+  },
+  {
+    "id": "6f1c2a9e-4b3d-4c5e-8f7a-1a2b3c4d5e04",
+    "position": 4,
+    "filepath": "src/pages/slides/Seguranca.tsx",
+    "title": "Segurança e conformidade",
+    "description": "Perfis, MFA, auditoria e LGPD",
+    "speakerNotes": ""
+  },
+  {
+    "id": "6f1c2a9e-4b3d-4c5e-8f7a-1a2b3c4d5e05",
+    "position": 5,
+    "filepath": "src/pages/slides/Roteiro.tsx",
+    "title": "Roteiro da demonstração",
+    "description": "Oito etapas da demonstração ao vivo",
+    "speakerNotes": ""
+  },
+  {
+    "id": "6f1c2a9e-4b3d-4c5e-8f7a-1a2b3c4d5e06",
+    "position": 6,
+    "filepath": "src/pages/slides/Arquitetura.tsx",
+    "title": "Arquitetura",
+    "description": "Plataforma multiorgão e componentes técnicos",
+    "speakerNotes": ""
+  },
+  {
+    "id": "6f1c2a9e-4b3d-4c5e-8f7a-1a2b3c4d5e07",
+    "position": 7,
+    "filepath": "src/pages/slides/Conclusao.tsx",
+    "title": "Conclusão",
+    "description": "Encerramento e próximos passos",
+    "speakerNotes": ""
+  }
+]

@@ -1,0 +1,3189 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API de Departamento Pessoal - folha de pagamento, cadastros e obrigações fiscais
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: companies
+    description: Cadastro de empresas
+  - name: departments
+    description: Cadastro de departamentos
+  - name: positions
+    description: Cadastro de cargos/funções (CBO)
+  - name: employees
+    description: Cadastro de funcionários
+  - name: payroll
+    description: Folha de pagamento e holerites
+  - name: tax-tables
+    description: Tabelas de obrigações sociais (INSS/IRRF)
+  - name: guias
+    description: Guias DCTFWeb e FGTS Digital
+  - name: esocial
+    description: Eventos do eSocial
+  - name: reports
+    description: Relatórios
+  - name: storage
+    description: Upload e armazenamento de arquivos (ex. certificado digital A1)
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  # ---------------- Companies ----------------
+  /companies:
+    get:
+      operationId: listCompanies
+      tags: [companies]
+      summary: Lista empresas
+      responses:
+        "200":
+          description: Lista de empresas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Company"
+    post:
+      operationId: createCompany
+      tags: [companies]
+      summary: Cria empresa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyInput"
+      responses:
+        "201":
+          description: Empresa criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+  /companies/{id}/certificado-a1:
+    post:
+      operationId: uploadCertificadoA1
+      tags: [companies]
+      summary: Registra o certificado digital A1 (.pfx) de uma empresa
+      description: |
+        Recebe o caminho do arquivo .pfx já enviado ao object storage e a senha
+        do certificado. O servidor baixa o arquivo, valida o PKCS#12 com a senha
+        informada, extrai titular e validade do certificado X.509, e grava a
+        senha cifrada em repouso (AES-256-GCM). A senha em texto puro nunca é
+        persistida nem retornada.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CertificadoA1Input"
+      responses:
+        "200":
+          description: Certificado validado e registrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+        "400":
+          description: Arquivo inválido ou senha incorreta
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Empresa não encontrada
+    delete:
+      operationId: deleteCertificadoA1
+      tags: [companies]
+      summary: Remove o certificado digital A1 de uma empresa
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Certificado removido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+        "404":
+          description: Empresa não encontrada
+  /companies/{id}:
+    get:
+      operationId: getCompany
+      tags: [companies]
+      summary: Obtém empresa
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Empresa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+        "404":
+          description: Não encontrada
+    patch:
+      operationId: updateCompany
+      tags: [companies]
+      summary: Atualiza empresa
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyUpdate"
+      responses:
+        "200":
+          description: Empresa atualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+        "404":
+          description: Não encontrada
+    delete:
+      operationId: deleteCompany
+      tags: [companies]
+      summary: Remove empresa
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removida
+        "404":
+          description: Não encontrada
+
+  # ---------------- Departments ----------------
+  /departments:
+    get:
+      operationId: listDepartments
+      tags: [departments]
+      summary: Lista departamentos
+      parameters:
+        - name: companyId
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Lista de departamentos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Department"
+    post:
+      operationId: createDepartment
+      tags: [departments]
+      summary: Cria departamento
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepartmentInput"
+      responses:
+        "201":
+          description: Departamento criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+  /departments/{id}:
+    get:
+      operationId: getDepartment
+      tags: [departments]
+      summary: Obtém departamento
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Departamento
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+        "404":
+          description: Não encontrado
+    patch:
+      operationId: updateDepartment
+      tags: [departments]
+      summary: Atualiza departamento
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepartmentUpdate"
+      responses:
+        "200":
+          description: Departamento atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+        "404":
+          description: Não encontrado
+    delete:
+      operationId: deleteDepartment
+      tags: [departments]
+      summary: Remove departamento
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removido
+        "404":
+          description: Não encontrado
+
+  # ---------------- Positions (Cargos/CBO) ----------------
+  /positions:
+    get:
+      operationId: listPositions
+      tags: [positions]
+      summary: Lista cargos
+      responses:
+        "200":
+          description: Lista de cargos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Position"
+    post:
+      operationId: createPosition
+      tags: [positions]
+      summary: Cria cargo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PositionInput"
+      responses:
+        "201":
+          description: Cargo criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Position"
+  /positions/{id}:
+    get:
+      operationId: getPosition
+      tags: [positions]
+      summary: Obtém cargo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Cargo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Position"
+        "404":
+          description: Não encontrado
+    patch:
+      operationId: updatePosition
+      tags: [positions]
+      summary: Atualiza cargo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PositionUpdate"
+      responses:
+        "200":
+          description: Cargo atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Position"
+        "404":
+          description: Não encontrado
+    delete:
+      operationId: deletePosition
+      tags: [positions]
+      summary: Remove cargo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removido
+        "404":
+          description: Não encontrado
+
+  # ---------------- Employees ----------------
+  /employees:
+    get:
+      operationId: listEmployees
+      tags: [employees]
+      summary: Lista funcionários
+      parameters:
+        - name: companyId
+          in: query
+          required: false
+          schema: { type: integer }
+        - name: departmentId
+          in: query
+          required: false
+          schema: { type: integer }
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/EmployeeStatus"
+      responses:
+        "200":
+          description: Lista de funcionários
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Employee"
+    post:
+      operationId: createEmployee
+      tags: [employees]
+      summary: Cria funcionário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployeeInput"
+      responses:
+        "201":
+          description: Funcionário criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+  /employees/{id}:
+    get:
+      operationId: getEmployee
+      tags: [employees]
+      summary: Obtém funcionário
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Funcionário
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+        "404":
+          description: Não encontrado
+    patch:
+      operationId: updateEmployee
+      tags: [employees]
+      summary: Atualiza funcionário
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployeeUpdate"
+      responses:
+        "200":
+          description: Funcionário atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+        "404":
+          description: Não encontrado
+    delete:
+      operationId: deleteEmployee
+      tags: [employees]
+      summary: Remove funcionário
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removido
+        "404":
+          description: Não encontrado
+
+  /employees/{id}/terminate:
+    post:
+      operationId: terminateEmployee
+      tags: [employees]
+      summary: Executa a rotina de demissão (calcula verbas rescisórias e gera evento eSocial S-2299)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TerminationInput"
+      responses:
+        "200":
+          description: Rescisão calculada e funcionário desligado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Termination"
+        "400":
+          description: Funcionário já está inativo
+        "404":
+          description: Não encontrado
+
+  /employees/{id}/termination:
+    get:
+      operationId: getEmployeeTermination
+      tags: [employees]
+      summary: Obtém a rescisão (TRCT) de um funcionário desligado
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Rescisão do funcionário
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Termination"
+        "404":
+          description: Não encontrado
+
+  # ---------------- Payroll ----------------
+  /payroll-runs:
+    get:
+      operationId: listPayrollRuns
+      tags: [payroll]
+      summary: Lista folhas de pagamento
+      parameters:
+        - name: companyId
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Lista de folhas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PayrollRun"
+    post:
+      operationId: createPayrollRun
+      tags: [payroll]
+      summary: Abre uma nova folha de pagamento (gera holerites em rascunho)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PayrollRunInput"
+      responses:
+        "201":
+          description: Folha criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayrollRun"
+  /payroll-runs/{id}:
+    get:
+      operationId: getPayrollRun
+      tags: [payroll]
+      summary: Obtém folha de pagamento
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Folha
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayrollRun"
+        "404":
+          description: Não encontrada
+    delete:
+      operationId: deletePayrollRun
+      tags: [payroll]
+      summary: Remove folha de pagamento (somente se aberta)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removida
+        "404":
+          description: Não encontrada
+        "400":
+          description: Folha já fechada
+  /payroll-runs/{id}/close:
+    post:
+      operationId: closePayrollRun
+      tags: [payroll]
+      summary: Fecha a folha de pagamento, calculando INSS/IRRF/FGTS e totais
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Folha fechada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayrollRun"
+        "404":
+          description: Não encontrada
+        "400":
+          description: Folha já fechada
+  /payroll-runs/{id}/payslips:
+    get:
+      operationId: listPayslipsByRun
+      tags: [payroll]
+      summary: Folha analítica - lista holerites de uma folha de pagamento
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Lista de holerites
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Payslip"
+        "404":
+          description: Não encontrada
+  /payslips/{id}:
+    get:
+      operationId: getPayslip
+      tags: [payroll]
+      summary: Obtém holerite
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Holerite
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payslip"
+        "404":
+          description: Não encontrado
+
+  # ---------------- Tax tables ----------------
+  /tax-brackets:
+    get:
+      operationId: listTaxBrackets
+      tags: [tax-tables]
+      summary: Lista faixas das tabelas de INSS/IRRF
+      parameters:
+        - name: tabela
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/TaxTableType"
+        - name: ano
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Lista de faixas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TaxBracket"
+    post:
+      operationId: createTaxBracket
+      tags: [tax-tables]
+      summary: Cria faixa de tabela
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaxBracketInput"
+      responses:
+        "201":
+          description: Faixa criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaxBracket"
+  /tax-brackets/{id}:
+    patch:
+      operationId: updateTaxBracket
+      tags: [tax-tables]
+      summary: Atualiza faixa de tabela
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaxBracketUpdate"
+      responses:
+        "200":
+          description: Faixa atualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaxBracket"
+        "404":
+          description: Não encontrada
+    delete:
+      operationId: deleteTaxBracket
+      tags: [tax-tables]
+      summary: Remove faixa de tabela
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removida
+        "404":
+          description: Não encontrada
+
+  # ---------------- Certidões ----------------
+  /certidoes:
+    get:
+      operationId: listCertidoes
+      tags: [certidoes]
+      summary: Lista certidões de todas as empresas
+      parameters:
+        - name: companyId
+          in: query
+          required: false
+          schema: { type: integer }
+        - name: esfera
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/CertidaoEsfera" }
+        - name: status
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/CertidaoStatus" }
+      responses:
+        "200":
+          description: Lista de certidões
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Certidao" }
+    post:
+      operationId: createCertidao
+      tags: [certidoes]
+      summary: Registra uma nova certidão
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CertidaoInput" }
+      responses:
+        "201":
+          description: Certidão criada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Certidao" }
+  /certidoes/{id}:
+    get:
+      operationId: getCertidao
+      tags: [certidoes]
+      summary: Obtém uma certidão
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Certidão
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Certidao" }
+        "404":
+          description: Não encontrada
+    patch:
+      operationId: updateCertidao
+      tags: [certidoes]
+      summary: Atualiza uma certidão
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CertidaoUpdate" }
+      responses:
+        "200":
+          description: Certidão atualizada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Certidao" }
+        "404":
+          description: Não encontrada
+    delete:
+      operationId: deleteCertidao
+      tags: [certidoes]
+      summary: Remove uma certidão
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removida
+        "404":
+          description: Não encontrada
+
+  # ---------------- Guias (DCTFWeb / FGTS Digital) ----------------
+  /guias:
+    get:
+      operationId: listGuias
+      tags: [guias]
+      summary: Lista guias (DCTFWeb / FGTS Digital)
+      parameters:
+        - name: companyId
+          in: query
+          required: false
+          schema: { type: integer }
+        - name: tipo
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/GuiaTipo"
+      responses:
+        "200":
+          description: Lista de guias
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Guia"
+    post:
+      operationId: createGuia
+      tags: [guias]
+      summary: Cria uma guia pendente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuiaInput"
+      responses:
+        "201":
+          description: Guia criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Guia"
+  /guias/{id}:
+    get:
+      operationId: getGuia
+      tags: [guias]
+      summary: Obtém guia
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Guia
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Guia"
+        "404":
+          description: Não encontrada
+    delete:
+      operationId: deleteGuia
+      tags: [guias]
+      summary: Remove guia
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removida
+        "404":
+          description: Não encontrada
+  /guias/{id}/generate:
+    post:
+      operationId: generateGuia
+      tags: [guias]
+      summary: Gera o arquivo/código de barras da guia para envio manual ao governo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Guia gerada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Guia"
+        "404":
+          description: Não encontrada
+
+  # ---------------- eSocial ----------------
+  /esocial-events:
+    get:
+      operationId: listEsocialEvents
+      tags: [esocial]
+      summary: Lista eventos do eSocial
+      parameters:
+        - name: companyId
+          in: query
+          required: false
+          schema: { type: integer }
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/EsocialStatus"
+      responses:
+        "200":
+          description: Lista de eventos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EsocialEvent"
+    post:
+      operationId: createEsocialEvent
+      tags: [esocial]
+      summary: Cria evento do eSocial
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EsocialEventInput"
+      responses:
+        "201":
+          description: Evento criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EsocialEvent"
+  /esocial-events/{id}:
+    get:
+      operationId: getEsocialEvent
+      tags: [esocial]
+      summary: Obtém evento do eSocial
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Evento
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EsocialEvent"
+        "404":
+          description: Não encontrado
+    delete:
+      operationId: deleteEsocialEvent
+      tags: [esocial]
+      summary: Remove evento do eSocial
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removido
+        "404":
+          description: Não encontrado
+  /esocial-events/{id}/send:
+    post:
+      operationId: sendEsocialEvent
+      tags: [esocial]
+      summary: Assina o XML com o certificado A1 da empresa e transmite ao webservice do eSocial (mTLS/SOAP)
+      description: |
+        Gera o XML do evento, assina digitalmente (XMLDSig) com o certificado A1
+        cadastrado para a empresa e envia via SOAP/mTLS ao webservice oficial do
+        eSocial (produção restrita ou produção, conforme configurado na empresa).
+        Requer certificado A1 válido cadastrado; caso contrário retorna 400.
+        Falhas de conexão/TLS/rejeição do webservice são retornadas em 502 com o
+        detalhe reportado pelo servidor do eSocial (ou erro de rede/TLS).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Evento assinado e transmitido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EsocialEvent"
+        "400":
+          description: Empresa sem certificado A1 válido cadastrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Não encontrado
+        "502":
+          description: Falha na transmissão ao webservice do eSocial
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EsocialSendError"
+
+  # ---------------- Storage ----------------
+  /storage/uploads/request-url:
+    post:
+      tags: [storage]
+      operationId: requestUploadUrl
+      summary: Solicita uma URL pré-assinada para upload de arquivo
+      description: |
+        Retorna uma URL pré-assinada do GCS para upload direto. O cliente envia
+        metadados JSON aqui e depois faz o upload do arquivo diretamente para a
+        URL retornada.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadUrlRequest"
+      responses:
+        "200":
+          description: URL de upload gerada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+        "400":
+          description: Campos obrigatórios ausentes ou inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Falha ao gerar URL de upload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  # ---------------- Reports ----------------
+  /reports/dashboard:
+    get:
+      operationId: getDashboardSummary
+      tags: [reports]
+      summary: Resumo geral para o painel inicial
+      parameters:
+        - name: companyId
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Resumo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+  /reports/payroll-summary/{payrollRunId}:
+    get:
+      operationId: getPayrollSummary
+      tags: [reports]
+      summary: Resumo da folha de pagamento por departamento
+      parameters:
+        - name: payrollRunId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Resumo da folha
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayrollSummary"
+        "404":
+          description: Não encontrada
+
+  # ---------------- Férias ----------------
+  /vacations:
+    get:
+      operationId: listVacations
+      tags: [vacations]
+      summary: Lista os períodos de férias (sincroniza ciclos pendentes automaticamente)
+      parameters:
+        - name: companyId
+          in: query
+          required: false
+          schema: { type: integer }
+        - name: status
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/VacationStatus" }
+      responses:
+        "200":
+          description: Lista de períodos de férias
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Vacation" }
+  /vacations/{id}/gozar:
+    post:
+      operationId: gozarVacation
+      tags: [vacations]
+      summary: Registra a concessão (gozo) de um período de férias
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VacationGozoBody" }
+      responses:
+        "200":
+          description: Férias concedidas
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Vacation" }
+        "404":
+          description: Não encontrado
+
+  # ---------------- 13º Salário ----------------
+  /thirteenth-salaries:
+    get:
+      operationId: listThirteenthSalaries
+      tags: [thirteenth-salaries]
+      summary: Lista os cálculos de 13º salário
+      parameters:
+        - name: companyId
+          in: query
+          required: false
+          schema: { type: integer }
+        - name: anoReferencia
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Lista de cálculos do 13º salário
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ThirteenthSalary" }
+  /thirteenth-salaries/generate:
+    post:
+      operationId: generateThirteenthSalaries
+      tags: [thirteenth-salaries]
+      summary: Calcula o 13º salário (parcela) de todos os funcionários ativos de uma empresa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GenerateThirteenthBody" }
+      responses:
+        "201":
+          description: Cálculos gerados
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ThirteenthSalary" }
+  /thirteenth-salaries/{id}/pay:
+    post:
+      operationId: payThirteenthSalary
+      tags: [thirteenth-salaries]
+      summary: Marca uma parcela do 13º salário como paga
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PayThirteenthBody" }
+      responses:
+        "200":
+          description: Parcela marcada como paga
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ThirteenthSalary" }
+        "404":
+          description: Não encontrada
+
+  # ---------------- Autenticação ----------------
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Autentica usuário (com MFA quando habilitado)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginInput" }
+      responses:
+        "200":
+          description: Autenticado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthUser" }
+        "401":
+          description: Credenciais inválidas ou MFA requerido
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Encerra a sessão
+      responses:
+        "204":
+          description: Sessão encerrada
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Usuário autenticado atual
+      responses:
+        "200":
+          description: Usuário atual
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthUser" }
+        "401":
+          description: Não autenticado
+
+  # ---------------- Usuários / Administração ----------------
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: Lista usuários do sistema
+      responses:
+        "200":
+          description: Lista de usuários
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/User" }
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Cria usuário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserInput" }
+      responses:
+        "201":
+          description: Usuário criado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+  /users/{id}:
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Atualiza usuário (perfil, ativo, senha)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserUpdate" }
+      responses:
+        "200":
+          description: Usuário atualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "404":
+          description: Não encontrado
+  /users/{id}/mfa:
+    post:
+      operationId: toggleUserMfa
+      tags: [users]
+      summary: Habilita/desabilita MFA (TOTP) do usuário
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ToggleMfaInput" }
+      responses:
+        "200":
+          description: MFA atualizado (retorna secret quando habilitado)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MfaSetup" }
+        "404":
+          description: Não encontrado
+
+  # ---------------- Auditoria ----------------
+  /audit-logs:
+    get:
+      operationId: listAuditLogs
+      tags: [audit]
+      summary: Trilha de auditoria (permanente)
+      parameters:
+        - name: entidade
+          in: query
+          required: false
+          schema: { type: string }
+        - name: acao
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: Registros de auditoria
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AuditLog" }
+
+  # ---------------- Ponto / Frequência ----------------
+  /time-entries:
+    get:
+      operationId: listTimeEntries
+      tags: [ponto]
+      summary: Lista registros de ponto
+      parameters:
+        - name: employeeId
+          in: query
+          required: false
+          schema: { type: integer }
+        - name: competencia
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: Registros de ponto
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TimeEntry" }
+    post:
+      operationId: createTimeEntry
+      tags: [ponto]
+      summary: Lança registro de ponto manual
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TimeEntryInput" }
+      responses:
+        "201":
+          description: Registro criado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TimeEntry" }
+  /time-entries/{id}:
+    delete:
+      operationId: deleteTimeEntry
+      tags: [ponto]
+      summary: Remove registro de ponto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removido
+        "404":
+          description: Não encontrado
+  /time-entries/import-rep:
+    post:
+      operationId: importRepFile
+      tags: [ponto]
+      summary: Importa arquivo AFD do REP (DIXI - IREP BIO i4)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ImportRepBody" }
+      responses:
+        "200":
+          description: Resultado da importação
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImportRepResult" }
+
+  # ---------------- Benefícios ----------------
+  /benefits:
+    get:
+      operationId: listBenefits
+      tags: [benefits]
+      summary: Lista benefícios
+      parameters:
+        - name: employeeId
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Benefícios
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Benefit" }
+    post:
+      operationId: createBenefit
+      tags: [benefits]
+      summary: Concede benefício a funcionário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BenefitInput" }
+      responses:
+        "201":
+          description: Benefício criado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Benefit" }
+  /benefits/{id}:
+    delete:
+      operationId: deleteBenefit
+      tags: [benefits]
+      summary: Encerra benefício
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removido
+        "404":
+          description: Não encontrado
+
+  # ---------------- Requerimentos (workflow) ----------------
+  /requerimentos:
+    get:
+      operationId: listRequerimentos
+      tags: [requerimentos]
+      summary: Lista requerimentos eletrônicos
+      parameters:
+        - name: employeeId
+          in: query
+          required: false
+          schema: { type: integer }
+        - name: status
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: Requerimentos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Requerimento" }
+    post:
+      operationId: createRequerimento
+      tags: [requerimentos]
+      summary: Abre requerimento eletrônico
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RequerimentoInput" }
+      responses:
+        "201":
+          description: Requerimento criado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Requerimento" }
+  /requerimentos/{id}/decidir:
+    post:
+      operationId: decideRequerimento
+      tags: [requerimentos]
+      summary: Aprova ou rejeita requerimento (gestor)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DecideRequerimentoInput" }
+      responses:
+        "200":
+          description: Requerimento decidido
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Requerimento" }
+        "404":
+          description: Não encontrado
+
+  # ---------------- GED / Documentos ----------------
+  /documents:
+    get:
+      operationId: listDocuments
+      tags: [documents]
+      summary: Lista documentos (metadados)
+      parameters:
+        - name: employeeId
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Documentos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/DocumentMeta" }
+    post:
+      operationId: createDocument
+      tags: [documents]
+      summary: Envia documento (GED)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentInput" }
+      responses:
+        "201":
+          description: Documento criado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentMeta" }
+  /documents/{id}:
+    get:
+      operationId: getDocument
+      tags: [documents]
+      summary: Obtém documento com conteúdo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Documento
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Document" }
+        "404":
+          description: Não encontrado
+    delete:
+      operationId: deleteDocument
+      tags: [documents]
+      summary: Remove documento
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removido
+        "404":
+          description: Não encontrado
+  /documents/{id}/assinar:
+    post:
+      operationId: signDocument
+      tags: [documents]
+      summary: Assina eletronicamente o documento (hash SHA-256 + carimbo de tempo)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Documento assinado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentMeta" }
+        "404":
+          description: Não encontrado
+
+  # ---------------- SST / Ocorrências ----------------
+  /aso-exams:
+    get:
+      operationId: listAsoExams
+      tags: [sst]
+      summary: Lista exames ASO
+      parameters:
+        - name: employeeId
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Exames ASO
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AsoExam" }
+    post:
+      operationId: createAsoExam
+      tags: [sst]
+      summary: Registra exame ASO
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AsoExamInput" }
+      responses:
+        "201":
+          description: Exame registrado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AsoExam" }
+  /aso-exams/{id}:
+    delete:
+      operationId: deleteAsoExam
+      tags: [sst]
+      summary: Remove exame ASO
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removido
+        "404":
+          description: Não encontrado
+  /occurrences:
+    get:
+      operationId: listOccurrences
+      tags: [sst]
+      summary: Lista ocorrências administrativas
+      parameters:
+        - name: employeeId
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Ocorrências
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Occurrence" }
+    post:
+      operationId: createOccurrence
+      tags: [sst]
+      summary: Registra ocorrência administrativa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OccurrenceInput" }
+      responses:
+        "201":
+          description: Ocorrência registrada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Occurrence" }
+  /occurrences/{id}:
+    delete:
+      operationId: deleteOccurrence
+      tags: [sst]
+      summary: Remove ocorrência
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removida
+        "404":
+          description: Não encontrada
+
+  # ---------------- Capacitação / Avaliação ----------------
+  /trainings:
+    get:
+      operationId: listTrainings
+      tags: [capacitacao]
+      summary: Lista treinamentos
+      responses:
+        "200":
+          description: Treinamentos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Training" }
+    post:
+      operationId: createTraining
+      tags: [capacitacao]
+      summary: Cria treinamento
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TrainingInput" }
+      responses:
+        "201":
+          description: Treinamento criado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Training" }
+  /trainings/{id}:
+    patch:
+      operationId: updateTraining
+      tags: [capacitacao]
+      summary: Atualiza status do treinamento
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TrainingUpdate" }
+      responses:
+        "200":
+          description: Treinamento atualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Training" }
+        "404":
+          description: Não encontrado
+  /trainings/{id}/participants:
+    get:
+      operationId: listTrainingParticipants
+      tags: [capacitacao]
+      summary: Lista participantes do treinamento
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Participantes
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TrainingParticipant" }
+    post:
+      operationId: addTrainingParticipant
+      tags: [capacitacao]
+      summary: Inscreve funcionário no treinamento
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AddParticipantInput" }
+      responses:
+        "201":
+          description: Participante inscrito
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TrainingParticipant" }
+  /training-participants/{id}:
+    patch:
+      operationId: updateTrainingParticipant
+      tags: [capacitacao]
+      summary: Atualiza presença/certificado do participante
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateParticipantInput" }
+      responses:
+        "200":
+          description: Participante atualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TrainingParticipant" }
+        "404":
+          description: Não encontrado
+  /evaluations:
+    get:
+      operationId: listEvaluations
+      tags: [capacitacao]
+      summary: Lista avaliações de desempenho
+      parameters:
+        - name: employeeId
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Avaliações
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Evaluation" }
+    post:
+      operationId: createEvaluation
+      tags: [capacitacao]
+      summary: Registra avaliação de desempenho
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EvaluationInput" }
+      responses:
+        "201":
+          description: Avaliação registrada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Evaluation" }
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    EmployeeStatus:
+      type: string
+      enum: [ativo, inativo, afastado, ferias]
+
+    ContratoTipo:
+      type: string
+      enum: [clt, pj, estagiario, temporario]
+
+    PayrollRunStatus:
+      type: string
+      enum: [aberta, fechada]
+
+    TaxTableType:
+      type: string
+      enum: [inss, irrf, salario_minimo]
+
+    GuiaTipo:
+      type: string
+      enum: [dctfweb, fgts_digital, seguro_desemprego]
+
+    GuiaStatus:
+      type: string
+      enum: [pendente, gerada, transmitida]
+
+    EsocialEventoTipo:
+      type: string
+      enum:
+        - s1000_info_empregador
+        - s1200_remuneracao
+        - s1210_pagamentos
+        - s2200_admissao
+        - s2220_exame_medico
+        - s2299_demissao
+    EsocialStatus:
+      type: string
+      enum: [pendente, gerado, enviado, erro]
+
+    MotivoDemissao:
+      type: string
+      enum:
+        - dispensa_sem_justa_causa
+        - dispensa_com_justa_causa
+        - pedido_demissao
+        - termino_contrato_experiencia
+        - acordo_mutuo
+
+    TipoAvisoPrevio:
+      type: string
+      enum: [trabalhado, indenizado, dispensado]
+
+    Company:
+      type: object
+      required: [id, razaoSocial, cnpj, endereco, cidade, estado, cep, regimeTributario, createdAt]
+      properties:
+        id: { type: integer }
+        razaoSocial: { type: string }
+        nomeFantasia: { type: ["string", "null"] }
+        cnpj: { type: string }
+        inscricaoEstadual: { type: ["string", "null"] }
+        cnae: { type: ["string", "null"] }
+        endereco: { type: string }
+        cidade: { type: string }
+        estado: { type: string }
+        cep: { type: string }
+        telefone: { type: ["string", "null"] }
+        email: { type: ["string", "null"] }
+        regimeTributario: { type: string }
+        certificadoA1Titular: { type: ["string", "null"] }
+        certificadoA1Validade: { type: ["string", "null"], format: date }
+        certificadoA1Observacoes: { type: ["string", "null"] }
+        certificadoA1Configurado:
+          type: boolean
+          description: Indica se há um certificado A1 (.pfx) validado e cadastrado para esta empresa
+        certificadoA1Ambiente:
+          $ref: "#/components/schemas/CertificadoA1Ambiente"
+        createdAt: { type: string, format: date-time }
+    CompanyInput:
+      type: object
+      required: [razaoSocial, cnpj, endereco, cidade, estado, cep, regimeTributario]
+      properties:
+        razaoSocial: { type: string, minLength: 1 }
+        nomeFantasia: { type: string }
+        cnpj: { type: string, minLength: 1 }
+        inscricaoEstadual: { type: string }
+        cnae: { type: string }
+        endereco: { type: string, minLength: 1 }
+        cidade: { type: string, minLength: 1 }
+        estado: { type: string, minLength: 1 }
+        cep: { type: string, minLength: 1 }
+        telefone: { type: string }
+        email: { type: string }
+        regimeTributario: { type: string, minLength: 1 }
+        certificadoA1Titular: { type: string }
+        certificadoA1Validade: { type: string, format: date }
+        certificadoA1Observacoes: { type: string }
+    CompanyUpdate:
+      type: object
+      properties:
+        razaoSocial: { type: string, minLength: 1 }
+        nomeFantasia: { type: string }
+        cnpj: { type: string, minLength: 1 }
+        inscricaoEstadual: { type: string }
+        cnae: { type: string }
+        endereco: { type: string, minLength: 1 }
+        cidade: { type: string, minLength: 1 }
+        estado: { type: string, minLength: 1 }
+        cep: { type: string, minLength: 1 }
+        telefone: { type: string }
+        email: { type: string }
+        regimeTributario: { type: string, minLength: 1 }
+        certificadoA1Titular: { type: ["string", "null"] }
+        certificadoA1Validade: { type: ["string", "null"], format: date }
+        certificadoA1Observacoes: { type: ["string", "null"] }
+
+    CertificadoA1Ambiente:
+      type: string
+      description: Ambiente do webservice do eSocial usado na transmissão
+      enum: [restrita, producao]
+    CertificadoA1Input:
+      type: object
+      required: [objectPath, senha]
+      properties:
+        objectPath:
+          type: string
+          minLength: 1
+          description: Caminho retornado por /storage/uploads/request-url após o upload do arquivo .pfx
+        senha:
+          type: string
+          minLength: 1
+          description: Senha do certificado PKCS#12. Usada apenas para validar e assinar; é cifrada em repouso, nunca retornada.
+        ambiente:
+          $ref: "#/components/schemas/CertificadoA1Ambiente"
+    EsocialSendError:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        detalhe: { type: ["string", "null"] }
+    UploadUrlRequest:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name: { type: string, minLength: 1 }
+        size: { type: integer, minimum: 1 }
+        contentType: { type: string, minLength: 1 }
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL: { type: string }
+        objectPath: { type: string }
+        metadata:
+          $ref: "#/components/schemas/UploadUrlRequest"
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+
+    Department:
+      type: object
+      required: [id, companyId, nome, createdAt]
+      properties:
+        id: { type: integer }
+        companyId: { type: integer }
+        nome: { type: string }
+        descricao: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+    DepartmentInput:
+      type: object
+      required: [companyId, nome]
+      properties:
+        companyId: { type: integer }
+        nome: { type: string, minLength: 1 }
+        descricao: { type: string }
+    DepartmentUpdate:
+      type: object
+      properties:
+        companyId: { type: integer }
+        nome: { type: string, minLength: 1 }
+        descricao: { type: string }
+
+    Position:
+      type: object
+      required: [id, nome, cbo, salarioBase, createdAt]
+      properties:
+        id: { type: integer }
+        nome: { type: string }
+        cbo: { type: string }
+        descricao: { type: ["string", "null"] }
+        salarioBase: { type: number }
+        createdAt: { type: string, format: date-time }
+    PositionInput:
+      type: object
+      required: [nome, cbo, salarioBase]
+      properties:
+        nome: { type: string, minLength: 1 }
+        cbo: { type: string, minLength: 1 }
+        descricao: { type: string }
+        salarioBase: { type: number, minimum: 0 }
+    PositionUpdate:
+      type: object
+      properties:
+        nome: { type: string, minLength: 1 }
+        cbo: { type: string, minLength: 1 }
+        descricao: { type: string }
+        salarioBase: { type: number, minimum: 0 }
+
+    EmployeeSexo:
+      type: string
+      enum: [M, F]
+
+    EmployeeEstadoCivil:
+      type: string
+      enum: [solteiro, casado, divorciado, viuvo, uniao_estavel, separado]
+
+    EmployeeEscolaridade:
+      type: string
+      enum:
+        - fundamental_incompleto
+        - fundamental_completo
+        - medio_incompleto
+        - medio_completo
+        - tecnico
+        - superior_incompleto
+        - superior_completo
+        - pos_graduacao
+        - mestrado
+        - doutorado
+
+    EmployeeRacaCor:
+      type: string
+      enum: [branca, preta, parda, amarela, indigena]
+
+    EmployeeCnhCategoria:
+      type: string
+      enum: [A, B, AB, C, D, E, ACC]
+
+    Employee:
+      type: object
+      required:
+        [id, companyId, nome, cpf, dataAdmissao, salario, status, tipoContrato, createdAt]
+      properties:
+        id: { type: integer }
+        companyId: { type: integer }
+        departmentId: { type: ["integer", "null"] }
+        positionId: { type: ["integer", "null"] }
+        # Dados pessoais
+        nome: { type: string }
+        dataNascimento: { type: ["string", "null"], format: date }
+        sexo: { oneOf: [{ $ref: "#/components/schemas/EmployeeSexo" }, { type: "null" }] }
+        estadoCivil: { oneOf: [{ $ref: "#/components/schemas/EmployeeEstadoCivil" }, { type: "null" }] }
+        naturalidade: { type: ["string", "null"] }
+        nacionalidade: { type: ["string", "null"] }
+        escolaridade: { oneOf: [{ $ref: "#/components/schemas/EmployeeEscolaridade" }, { type: "null" }] }
+        racaCor: { oneOf: [{ $ref: "#/components/schemas/EmployeeRacaCor" }, { type: "null" }] }
+        # Filiação
+        nomeMae: { type: ["string", "null"] }
+        nomePai: { type: ["string", "null"] }
+        # Documentação
+        cpf: { type: string }
+        rg: { type: ["string", "null"] }
+        rgOrgaoExpedidor: { type: ["string", "null"] }
+        rgDataExpedicao: { type: ["string", "null"], format: date }
+        pis: { type: ["string", "null"] }
+        ctps: { type: ["string", "null"] }
+        ctpsSerie: { type: ["string", "null"] }
+        ctpsUf: { type: ["string", "null"] }
+        cnh: { type: ["string", "null"] }
+        cnhCategoria: { oneOf: [{ $ref: "#/components/schemas/EmployeeCnhCategoria" }, { type: "null" }] }
+        cnhValidade: { type: ["string", "null"], format: date }
+        tituloEleitor: { type: ["string", "null"] }
+        zonaTitulo: { type: ["string", "null"] }
+        secaoTitulo: { type: ["string", "null"] }
+        certificadoMilitar: { type: ["string", "null"] }
+        passaporte: { type: ["string", "null"] }
+        # Contato
+        email: { type: ["string", "null"] }
+        telefone: { type: ["string", "null"] }
+        # Endereço
+        cep: { type: ["string", "null"] }
+        logradouro: { type: ["string", "null"] }
+        numero: { type: ["string", "null"] }
+        complemento: { type: ["string", "null"] }
+        bairro: { type: ["string", "null"] }
+        cidade: { type: ["string", "null"] }
+        estado: { type: ["string", "null"] }
+        endereco: { type: ["string", "null"] }
+        # Vínculo
+        dataAdmissao: { type: string, format: date }
+        dataDemissao: { type: ["string", "null"], format: date }
+        salario: { type: number }
+        status: { $ref: "#/components/schemas/EmployeeStatus" }
+        tipoContrato: { $ref: "#/components/schemas/ContratoTipo" }
+        createdAt: { type: string, format: date-time }
+
+    EmployeeInput:
+      type: object
+      required: [companyId, nome, cpf, dataAdmissao, salario, tipoContrato]
+      properties:
+        companyId: { type: integer }
+        departmentId: { type: integer }
+        positionId: { type: integer }
+        # Dados pessoais
+        nome: { type: string, minLength: 1 }
+        dataNascimento: { type: string, format: date }
+        sexo: { $ref: "#/components/schemas/EmployeeSexo" }
+        estadoCivil: { $ref: "#/components/schemas/EmployeeEstadoCivil" }
+        naturalidade: { type: string }
+        nacionalidade: { type: string }
+        escolaridade: { $ref: "#/components/schemas/EmployeeEscolaridade" }
+        racaCor: { $ref: "#/components/schemas/EmployeeRacaCor" }
+        # Filiação
+        nomeMae: { type: string }
+        nomePai: { type: string }
+        # Documentação
+        cpf: { type: string, minLength: 1 }
+        rg: { type: string }
+        rgOrgaoExpedidor: { type: string }
+        rgDataExpedicao: { type: string, format: date }
+        pis: { type: string }
+        ctps: { type: string }
+        ctpsSerie: { type: string }
+        ctpsUf: { type: string }
+        cnh: { type: string }
+        cnhCategoria: { $ref: "#/components/schemas/EmployeeCnhCategoria" }
+        cnhValidade: { type: string, format: date }
+        tituloEleitor: { type: string }
+        zonaTitulo: { type: string }
+        secaoTitulo: { type: string }
+        certificadoMilitar: { type: string }
+        passaporte: { type: string }
+        # Contato
+        email: { type: string }
+        telefone: { type: string }
+        # Endereço
+        cep: { type: string }
+        logradouro: { type: string }
+        numero: { type: string }
+        complemento: { type: string }
+        bairro: { type: string }
+        cidade: { type: string }
+        estado: { type: string }
+        # Vínculo
+        dataAdmissao: { type: string, format: date }
+        dataDemissao: { type: string, format: date }
+        salario: { type: number, minimum: 0 }
+        status: { $ref: "#/components/schemas/EmployeeStatus" }
+        tipoContrato: { $ref: "#/components/schemas/ContratoTipo" }
+
+    EmployeeUpdate:
+      type: object
+      properties:
+        companyId: { type: integer }
+        departmentId: { type: ["integer", "null"] }
+        positionId: { type: ["integer", "null"] }
+        # Dados pessoais
+        nome: { type: string, minLength: 1 }
+        dataNascimento: { type: ["string", "null"], format: date }
+        sexo: { oneOf: [{ $ref: "#/components/schemas/EmployeeSexo" }, { type: "null" }] }
+        estadoCivil: { oneOf: [{ $ref: "#/components/schemas/EmployeeEstadoCivil" }, { type: "null" }] }
+        naturalidade: { type: ["string", "null"] }
+        nacionalidade: { type: ["string", "null"] }
+        escolaridade: { oneOf: [{ $ref: "#/components/schemas/EmployeeEscolaridade" }, { type: "null" }] }
+        racaCor: { oneOf: [{ $ref: "#/components/schemas/EmployeeRacaCor" }, { type: "null" }] }
+        # Filiação
+        nomeMae: { type: ["string", "null"] }
+        nomePai: { type: ["string", "null"] }
+        # Documentação
+        cpf: { type: string, minLength: 1 }
+        rg: { type: ["string", "null"] }
+        rgOrgaoExpedidor: { type: ["string", "null"] }
+        rgDataExpedicao: { type: ["string", "null"], format: date }
+        pis: { type: ["string", "null"] }
+        ctps: { type: ["string", "null"] }
+        ctpsSerie: { type: ["string", "null"] }
+        ctpsUf: { type: ["string", "null"] }
+        cnh: { type: ["string", "null"] }
+        cnhCategoria: { oneOf: [{ $ref: "#/components/schemas/EmployeeCnhCategoria" }, { type: "null" }] }
+        cnhValidade: { type: ["string", "null"], format: date }
+        tituloEleitor: { type: ["string", "null"] }
+        zonaTitulo: { type: ["string", "null"] }
+        secaoTitulo: { type: ["string", "null"] }
+        certificadoMilitar: { type: ["string", "null"] }
+        passaporte: { type: ["string", "null"] }
+        # Contato
+        email: { type: ["string", "null"] }
+        telefone: { type: ["string", "null"] }
+        # Endereço
+        cep: { type: ["string", "null"] }
+        logradouro: { type: ["string", "null"] }
+        numero: { type: ["string", "null"] }
+        complemento: { type: ["string", "null"] }
+        bairro: { type: ["string", "null"] }
+        cidade: { type: ["string", "null"] }
+        estado: { type: ["string", "null"] }
+        # Vínculo
+        dataAdmissao: { type: string, format: date }
+        dataDemissao: { type: ["string", "null"], format: date }
+        salario: { type: number, minimum: 0 }
+        status: { $ref: "#/components/schemas/EmployeeStatus" }
+        tipoContrato: { $ref: "#/components/schemas/ContratoTipo" }
+
+    TerminationInput:
+      type: object
+      required: [dataDemissao, motivo, avisoPrevio]
+      properties:
+        dataDemissao: { type: string, format: date }
+        motivo: { $ref: "#/components/schemas/MotivoDemissao" }
+        avisoPrevio: { $ref: "#/components/schemas/TipoAvisoPrevio" }
+
+    Termination:
+      type: object
+      required:
+        [
+          id,
+          employeeId,
+          employeeNome,
+          companyId,
+          dataDemissao,
+          motivo,
+          avisoPrevio,
+          diasAvisoPrevio,
+          saldoSalario,
+          avisoPrevioValor,
+          decimoTerceiroProporcional,
+          feriasProporcionais,
+          tercoFerias,
+          feriasVencidas,
+          tercoFeriasVencidas,
+          totalProventos,
+          totalInss,
+          totalIrrf,
+          totalDescontos,
+          totalLiquido,
+          fgtsBaseEstimado,
+          multaFgts,
+          seguroDesempregoElegivel,
+          createdAt,
+        ]
+      properties:
+        id: { type: integer }
+        employeeId: { type: integer }
+        employeeNome: { type: string }
+        companyId: { type: integer }
+        dataDemissao: { type: string, format: date }
+        motivo: { $ref: "#/components/schemas/MotivoDemissao" }
+        avisoPrevio: { $ref: "#/components/schemas/TipoAvisoPrevio" }
+        diasAvisoPrevio: { type: integer }
+        saldoSalario: { type: number }
+        avisoPrevioValor: { type: number }
+        decimoTerceiroProporcional: { type: number }
+        feriasProporcionais: { type: number }
+        tercoFerias: { type: number }
+        feriasVencidas: { type: number }
+        tercoFeriasVencidas: { type: number }
+        totalProventos: { type: number }
+        totalInss: { type: number }
+        totalIrrf: { type: number }
+        totalDescontos: { type: number }
+        totalLiquido: { type: number }
+        fgtsBaseEstimado:
+          type: number
+          description: Estimativa do saldo de FGTS depositado durante o contrato (8% do salário x meses trabalhados), usada apenas para calcular a multa
+        multaFgts:
+          type: number
+          description: "Multa rescisória sobre o FGTS estimado: 40% em dispensa sem justa causa, 20% em acordo mútuo, 0 nos demais casos"
+        seguroDesempregoElegivel:
+          type: boolean
+          description: Indica se o funcionário tem direito ao seguro-desemprego nesta rescisão
+        seguroDesempregoParcelas: { type: ["integer", "null"] }
+        seguroDesempregoValorParcela: { type: ["number", "null"] }
+        guiaSeguroDesempregoId:
+          type: ["integer", "null"]
+          description: ID da guia de requerimento do seguro-desemprego gerada, quando elegível
+        createdAt: { type: string, format: date-time }
+
+    PayrollRun:
+      type: object
+      required: [id, companyId, competencia, status, createdAt]
+      properties:
+        id: { type: integer }
+        companyId: { type: integer }
+        competencia: { type: string, description: "Formato YYYY-MM" }
+        status: { $ref: "#/components/schemas/PayrollRunStatus" }
+        dataFechamento: { type: ["string", "null"], format: date-time }
+        totalProventos: { type: ["number", "null"] }
+        totalDescontos: { type: ["number", "null"] }
+        totalLiquido: { type: ["number", "null"] }
+        totalFgts: { type: ["number", "null"] }
+        totalInss: { type: ["number", "null"] }
+        totalIrrf: { type: ["number", "null"] }
+        totalFuncionarios: { type: ["integer", "null"] }
+        createdAt: { type: string, format: date-time }
+    PayrollRunInput:
+      type: object
+      required: [companyId, competencia]
+      properties:
+        companyId: { type: integer }
+        competencia: { type: string, minLength: 1 }
+
+    PayslipItem:
+      type: object
+      required: [descricao, valor]
+      properties:
+        descricao: { type: string }
+        valor: { type: number }
+
+    Payslip:
+      type: object
+      required:
+        [
+          id,
+          payrollRunId,
+          employeeId,
+          employeeNome,
+          competencia,
+          salarioBase,
+          proventos,
+          descontos,
+          baseInss,
+          valorInss,
+          baseIrrf,
+          valorIrrf,
+          fgts,
+          salarioBruto,
+          salarioLiquido,
+          createdAt,
+        ]
+      properties:
+        id: { type: integer }
+        payrollRunId: { type: integer }
+        employeeId: { type: integer }
+        employeeNome: { type: string }
+        departmentNome: { type: ["string", "null"] }
+        cargoNome: { type: ["string", "null"] }
+        competencia: { type: string }
+        salarioBase: { type: number }
+        proventos:
+          type: array
+          items: { $ref: "#/components/schemas/PayslipItem" }
+        descontos:
+          type: array
+          items: { $ref: "#/components/schemas/PayslipItem" }
+        baseInss: { type: number }
+        valorInss: { type: number }
+        baseIrrf: { type: number }
+        valorIrrf: { type: number }
+        fgts: { type: number }
+        salarioBruto: { type: number }
+        salarioLiquido: { type: number }
+        createdAt: { type: string, format: date-time }
+
+    TaxBracket:
+      type: object
+      required: [id, tabela, ano, faixaOrdem, valorMinimo, aliquota, deducao]
+      properties:
+        id: { type: integer }
+        tabela: { $ref: "#/components/schemas/TaxTableType" }
+        ano: { type: integer }
+        faixaOrdem: { type: integer }
+        valorMinimo: { type: number }
+        valorMaximo: { type: ["number", "null"] }
+        aliquota: { type: number, description: "Percentual, ex: 7.5" }
+        deducao: { type: number }
+    TaxBracketInput:
+      type: object
+      required: [tabela, ano, faixaOrdem, valorMinimo, aliquota, deducao]
+      properties:
+        tabela: { $ref: "#/components/schemas/TaxTableType" }
+        ano: { type: integer }
+        faixaOrdem: { type: integer }
+        valorMinimo: { type: number, minimum: 0 }
+        valorMaximo: { type: number }
+        aliquota: { type: number }
+        deducao: { type: number }
+    TaxBracketUpdate:
+      type: object
+      properties:
+        ano: { type: integer }
+        faixaOrdem: { type: integer }
+        valorMinimo: { type: number, minimum: 0 }
+        valorMaximo: { type: number }
+        aliquota: { type: number }
+        deducao: { type: number }
+
+    Guia:
+      type: object
+      required: [id, companyId, tipo, competencia, status, createdAt]
+      properties:
+        id: { type: integer }
+        companyId: { type: integer }
+        tipo: { $ref: "#/components/schemas/GuiaTipo" }
+        competencia: { type: string }
+        status: { $ref: "#/components/schemas/GuiaStatus" }
+        valor: { type: ["number", "null"] }
+        codigoBarras: { type: ["string", "null"] }
+        dataVencimento: { type: ["string", "null"], format: date }
+        dataGeracao: { type: ["string", "null"], format: date-time }
+        observacoes: { type: ["string", "null"] }
+        parcelas:
+          type: ["integer", "null"]
+          description: Número de parcelas (aplicável a guias do tipo seguro_desemprego)
+        valorParcela:
+          type: ["number", "null"]
+          description: Valor de cada parcela (aplicável a guias do tipo seguro_desemprego)
+        employeeId:
+          type: ["integer", "null"]
+          description: Funcionário associado (aplicável a guias do tipo seguro_desemprego)
+        createdAt: { type: string, format: date-time }
+    GuiaInput:
+      type: object
+      required: [companyId, tipo, competencia]
+      properties:
+        companyId: { type: integer }
+        tipo: { $ref: "#/components/schemas/GuiaTipo" }
+        competencia: { type: string, minLength: 1 }
+        dataVencimento: { type: string, format: date }
+        observacoes: { type: string }
+
+    EsocialEvent:
+      type: object
+      required: [id, companyId, tipo, status, createdAt]
+      properties:
+        id: { type: integer }
+        companyId: { type: integer }
+        employeeId: { type: ["integer", "null"] }
+        employeeNome: { type: ["string", "null"] }
+        tipo: { $ref: "#/components/schemas/EsocialEventoTipo" }
+        competencia: { type: ["string", "null"] }
+        status: { $ref: "#/components/schemas/EsocialStatus" }
+        protocolo: { type: ["string", "null"] }
+        xmlGerado: { type: ["string", "null"] }
+        assinaturaXmlDsig: { type: ["string", "null"], description: "Assinatura XMLDSig aplicada ao XML (recorte para auditoria)" }
+        dataEnvio: { type: ["string", "null"], format: date-time }
+        mensagemErro: { type: ["string", "null"], description: "Detalhe do erro retornado pelo webservice do eSocial na última tentativa" }
+        createdAt: { type: string, format: date-time }
+    EsocialEventInput:
+      type: object
+      required: [companyId, tipo]
+      properties:
+        companyId: { type: integer }
+        employeeId: { type: integer }
+        tipo: { $ref: "#/components/schemas/EsocialEventoTipo" }
+        competencia: { type: string }
+
+    DashboardSummary:
+      type: object
+      required:
+        [
+          totalFuncionariosAtivos,
+          totalDepartamentos,
+          totalEmpresas,
+          totalFolhasFechadas,
+          eventosEsocialPendentes,
+          guiasPendentes,
+        ]
+      properties:
+        totalFuncionariosAtivos: { type: integer }
+        totalDepartamentos: { type: integer }
+        totalEmpresas: { type: integer }
+        folhaAbertaCompetencia: { type: ["string", "null"] }
+        folhaAbertaId: { type: ["integer", "null"] }
+        totalFolhasFechadas: { type: integer }
+        eventosEsocialPendentes: { type: integer }
+        guiasPendentes: { type: integer }
+        ultimasGuias:
+          type: array
+          items: { $ref: "#/components/schemas/Guia" }
+        ultimosEventosEsocial:
+          type: array
+          items: { $ref: "#/components/schemas/EsocialEvent" }
+        certificadosAlerta:
+          type: array
+          description: Certificados digitais A1 vencidos ou a vencer em até 30 dias
+          items: { $ref: "#/components/schemas/CertificadoAlerta" }
+        feriasAlerta:
+          type: array
+          description: Períodos de férias vencidos ou com prazo concessivo a vencer em até 60 dias
+          items: { $ref: "#/components/schemas/FeriasAlerta" }
+
+    CertificadoAlerta:
+      type: object
+      required: [companyId, companyNome, validade, diasParaVencer, vencido]
+      properties:
+        companyId: { type: integer }
+        companyNome: { type: string }
+        titular: { type: ["string", "null"] }
+        validade: { type: string, format: date }
+        diasParaVencer: { type: integer }
+        vencido: { type: boolean }
+
+    FeriasAlerta:
+      type: object
+      required:
+        [
+          vacationId,
+          employeeId,
+          employeeNome,
+          companyId,
+          companyNome,
+          periodoAquisitivoFim,
+          limiteConcessivo,
+          diasParaVencer,
+          vencida,
+        ]
+      properties:
+        vacationId: { type: integer }
+        employeeId: { type: integer }
+        employeeNome: { type: string }
+        companyId: { type: integer }
+        companyNome: { type: string }
+        periodoAquisitivoFim: { type: string, format: date }
+        limiteConcessivo: { type: string, format: date }
+        diasParaVencer: { type: integer }
+        vencida: { type: boolean }
+
+    PayrollDepartmentSummary:
+      type: object
+      required: [departmentId, departmentNome, totalFuncionarios, totalProventos, totalDescontos, totalLiquido]
+      properties:
+        departmentId: { type: ["integer", "null"] }
+        departmentNome: { type: string }
+        totalFuncionarios: { type: integer }
+        totalProventos: { type: number }
+        totalDescontos: { type: number }
+        totalLiquido: { type: number }
+
+    CertidaoEsfera:
+      type: string
+      enum: [federal, estadual, municipal]
+
+    CertidaoStatus:
+      type: string
+      enum: [negativa, positiva, positiva_com_efeitos_negativos, vencida, aguardando]
+
+    CertidaoTipo:
+      type: string
+      enum:
+        - federal_receita_federal
+        - federal_tst
+        - federal_fgts
+        - estadual_sefaz
+        - estadual_tj
+        - municipal
+
+    Certidao:
+      type: object
+      required: [id, companyId, companyNome, tipo, esfera, orgaoEmissor, status, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        companyId: { type: integer }
+        companyNome: { type: string }
+        tipo: { $ref: "#/components/schemas/CertidaoTipo" }
+        esfera: { $ref: "#/components/schemas/CertidaoEsfera" }
+        orgaoEmissor: { type: string }
+        status: { $ref: "#/components/schemas/CertidaoStatus" }
+        dataEmissao: { type: ["string", "null"], format: date }
+        dataValidade: { type: ["string", "null"], format: date }
+        numeroDocumento: { type: ["string", "null"] }
+        observacoes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    CertidaoInput:
+      type: object
+      required: [companyId, tipo, esfera, orgaoEmissor, status]
+      properties:
+        companyId: { type: integer }
+        tipo: { $ref: "#/components/schemas/CertidaoTipo" }
+        esfera: { $ref: "#/components/schemas/CertidaoEsfera" }
+        orgaoEmissor: { type: string, minLength: 1 }
+        status: { $ref: "#/components/schemas/CertidaoStatus" }
+        dataEmissao: { type: string, format: date }
+        dataValidade: { type: string, format: date }
+        numeroDocumento: { type: string }
+        observacoes: { type: string }
+
+    CertidaoUpdate:
+      type: object
+      properties:
+        tipo: { $ref: "#/components/schemas/CertidaoTipo" }
+        esfera: { $ref: "#/components/schemas/CertidaoEsfera" }
+        orgaoEmissor: { type: string, minLength: 1 }
+        status: { $ref: "#/components/schemas/CertidaoStatus" }
+        dataEmissao: { type: ["string", "null"], format: date }
+        dataValidade: { type: ["string", "null"], format: date }
+        numeroDocumento: { type: ["string", "null"] }
+        observacoes: { type: ["string", "null"] }
+
+    PayrollSummary:
+      type: object
+      required: [payrollRun, porDepartamento]
+      properties:
+        payrollRun: { $ref: "#/components/schemas/PayrollRun" }
+        porDepartamento:
+          type: array
+          items: { $ref: "#/components/schemas/PayrollDepartmentSummary" }
+
+    VacationStatus:
+      type: string
+      enum: [pendente, gozada]
+
+    Vacation:
+      type: object
+      required:
+        [
+          id,
+          employeeId,
+          employeeNome,
+          companyId,
+          periodoAquisitivoInicio,
+          periodoAquisitivoFim,
+          limiteConcessivo,
+          status,
+          createdAt,
+        ]
+      properties:
+        id: { type: integer }
+        employeeId: { type: integer }
+        employeeNome: { type: string }
+        companyId: { type: integer }
+        periodoAquisitivoInicio: { type: string, format: date }
+        periodoAquisitivoFim: { type: string, format: date }
+        limiteConcessivo: { type: string, format: date }
+        status: { $ref: "#/components/schemas/VacationStatus" }
+        dataInicioGozo: { type: ["string", "null"], format: date }
+        dataFimGozo: { type: ["string", "null"], format: date }
+        diasGozados: { type: ["integer", "null"] }
+        diasAbono: { type: ["integer", "null"] }
+        valorFerias: { type: ["number", "null"] }
+        valorTerco: { type: ["number", "null"] }
+        valorAbono: { type: ["number", "null"] }
+        createdAt: { type: string, format: date-time }
+
+    VacationGozoBody:
+      type: object
+      required: [dataInicioGozo, dataFimGozo, diasGozados]
+      properties:
+        dataInicioGozo: { type: string, format: date }
+        dataFimGozo: { type: string, format: date }
+        diasGozados: { type: integer, minimum: 1, maximum: 30 }
+        diasAbono: { type: integer, minimum: 0, maximum: 10 }
+
+    ThirteenthTipoParcela:
+      type: string
+      enum: [primeira, segunda, integral]
+
+    ThirteenthStatus:
+      type: string
+      enum: [calculado, pago]
+
+    ThirteenthSalary:
+      type: object
+      required:
+        [
+          id,
+          companyId,
+          employeeId,
+          employeeNome,
+          anoReferencia,
+          tipoParcela,
+          mesesTrabalhados,
+          salarioBase,
+          valorBrutoTotal,
+          valorParcela,
+          valorLiquido,
+          status,
+          createdAt,
+        ]
+      properties:
+        id: { type: integer }
+        companyId: { type: integer }
+        employeeId: { type: integer }
+        employeeNome: { type: string }
+        anoReferencia: { type: integer }
+        tipoParcela: { $ref: "#/components/schemas/ThirteenthTipoParcela" }
+        mesesTrabalhados: { type: integer }
+        salarioBase: { type: number }
+        valorBrutoTotal: { type: number }
+        valorAdiantamento: { type: ["number", "null"] }
+        baseInss: { type: ["number", "null"] }
+        valorInss: { type: ["number", "null"] }
+        baseIrrf: { type: ["number", "null"] }
+        valorIrrf: { type: ["number", "null"] }
+        valorParcela: { type: number }
+        valorLiquido: { type: number }
+        status: { $ref: "#/components/schemas/ThirteenthStatus" }
+        dataPagamento: { type: ["string", "null"], format: date }
+        createdAt: { type: string, format: date-time }
+
+    GenerateThirteenthBody:
+      type: object
+      required: [companyId, anoReferencia, tipoParcela]
+      properties:
+        companyId: { type: integer }
+        anoReferencia: { type: integer, minimum: 2000, maximum: 2100 }
+        tipoParcela: { $ref: "#/components/schemas/ThirteenthTipoParcela" }
+
+    PayThirteenthBody:
+      type: object
+      properties:
+        dataPagamento: { type: string, format: date }
+
+    # ---------------- Auth / Users / Audit ----------------
+    LoginInput:
+      type: object
+      required: [email, senha]
+      properties:
+        email: { type: string }
+        senha: { type: string }
+        mfaCode: { type: string }
+
+    AuthUser:
+      type: object
+      required: [id, nome, email, perfil, mfaEnabled]
+      properties:
+        id: { type: integer }
+        nome: { type: string }
+        email: { type: string }
+        perfil: { $ref: "#/components/schemas/UserPerfil" }
+        employeeId: { type: ["integer", "null"] }
+        mfaEnabled: { type: boolean }
+
+    UserPerfil:
+      type: string
+      enum: [admin, gestor, servidor]
+
+    User:
+      type: object
+      required: [id, nome, email, perfil, mfaEnabled, ativo, createdAt]
+      properties:
+        id: { type: integer }
+        nome: { type: string }
+        email: { type: string }
+        perfil: { $ref: "#/components/schemas/UserPerfil" }
+        employeeId: { type: ["integer", "null"] }
+        mfaEnabled: { type: boolean }
+        ativo: { type: boolean }
+        createdAt: { type: string, format: date-time }
+
+    UserInput:
+      type: object
+      required: [nome, email, senha, perfil]
+      properties:
+        nome: { type: string, minLength: 1 }
+        email: { type: string, minLength: 3 }
+        senha: { type: string, minLength: 6 }
+        perfil: { $ref: "#/components/schemas/UserPerfil" }
+        employeeId: { type: ["integer", "null"] }
+
+    UserUpdate:
+      type: object
+      properties:
+        nome: { type: string }
+        perfil: { $ref: "#/components/schemas/UserPerfil" }
+        ativo: { type: boolean }
+        senha: { type: string, minLength: 6 }
+        employeeId: { type: ["integer", "null"] }
+
+    MfaSetup:
+      type: object
+      required: [mfaEnabled]
+      properties:
+        mfaEnabled: { type: boolean }
+        secret: { type: ["string", "null"] }
+        otpauthUrl: { type: ["string", "null"] }
+
+    AuditLog:
+      type: object
+      required: [id, acao, entidade, createdAt]
+      properties:
+        id: { type: integer }
+        userId: { type: ["integer", "null"] }
+        userNome: { type: ["string", "null"] }
+        acao: { type: string }
+        entidade: { type: string }
+        entidadeId: { type: ["string", "null"] }
+        detalhes: { type: ["string", "null"] }
+        ip: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+
+    # ---------------- Ponto ----------------
+    TimeEntry:
+      type: object
+      required: [id, employeeId, data, origem, createdAt]
+      properties:
+        id: { type: integer }
+        employeeId: { type: integer }
+        data: { type: string, format: date }
+        entrada: { type: ["string", "null"] }
+        saidaAlmoco: { type: ["string", "null"] }
+        voltaAlmoco: { type: ["string", "null"] }
+        saida: { type: ["string", "null"] }
+        horasTrabalhadas: { type: ["number", "null"] }
+        origem: { type: string }
+        observacao: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+
+    TimeEntryInput:
+      type: object
+      required: [employeeId, data]
+      properties:
+        employeeId: { type: integer }
+        data: { type: string, format: date }
+        entrada: { type: ["string", "null"] }
+        saidaAlmoco: { type: ["string", "null"] }
+        voltaAlmoco: { type: ["string", "null"] }
+        saida: { type: ["string", "null"] }
+        observacao: { type: ["string", "null"] }
+
+    ImportRepBody:
+      type: object
+      required: [conteudo]
+      properties:
+        conteudo: { type: string, description: "Conteúdo do arquivo AFD (Portaria 671) gerado pelo REP" }
+
+    ImportRepResult:
+      type: object
+      required: [importados, ignorados]
+      properties:
+        importados: { type: integer }
+        ignorados: { type: integer }
+        mensagens:
+          type: array
+          items: { type: string }
+
+    # ---------------- Benefícios ----------------
+    BenefitTipo:
+      type: string
+      enum: [va, vr, vt, saude, odonto, seguro_vida, outros]
+
+    Benefit:
+      type: object
+      required: [id, employeeId, tipo, valor, descontoFuncionario, ativo, createdAt]
+      properties:
+        id: { type: integer }
+        employeeId: { type: integer }
+        tipo: { $ref: "#/components/schemas/BenefitTipo" }
+        descricao: { type: ["string", "null"] }
+        valor: { type: number }
+        descontoFuncionario: { type: number }
+        ativo: { type: boolean }
+        createdAt: { type: string, format: date-time }
+
+    BenefitInput:
+      type: object
+      required: [employeeId, tipo, valor]
+      properties:
+        employeeId: { type: integer }
+        tipo: { $ref: "#/components/schemas/BenefitTipo" }
+        descricao: { type: ["string", "null"] }
+        valor: { type: number }
+        descontoFuncionario: { type: number }
+
+    # ---------------- Requerimentos ----------------
+    RequerimentoTipo:
+      type: string
+      enum: [ferias, abono, declaracao, alteracao_cadastral, licenca, outros]
+
+    RequerimentoStatus:
+      type: string
+      enum: [pendente, em_analise, aprovado, rejeitado]
+
+    Requerimento:
+      type: object
+      required: [id, employeeId, tipo, descricao, status, createdAt]
+      properties:
+        id: { type: integer }
+        employeeId: { type: integer }
+        tipo: { $ref: "#/components/schemas/RequerimentoTipo" }
+        descricao: { type: string }
+        status: { $ref: "#/components/schemas/RequerimentoStatus" }
+        parecer: { type: ["string", "null"] }
+        aprovadorNome: { type: ["string", "null"] }
+        decididoEm: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+
+    RequerimentoInput:
+      type: object
+      required: [employeeId, tipo, descricao]
+      properties:
+        employeeId: { type: integer }
+        tipo: { $ref: "#/components/schemas/RequerimentoTipo" }
+        descricao: { type: string, minLength: 1 }
+
+    DecideRequerimentoInput:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [aprovado, rejeitado, em_analise]
+        parecer: { type: ["string", "null"] }
+
+    # ---------------- GED / Documentos ----------------
+    DocumentCategoria:
+      type: string
+      enum: [contrato, atestado, portaria, oficio, declaracao, outros]
+
+    DocumentMeta:
+      type: object
+      required: [id, titulo, categoria, fileName, contentType, tamanho, createdAt]
+      properties:
+        id: { type: integer }
+        employeeId: { type: ["integer", "null"] }
+        titulo: { type: string }
+        categoria: { $ref: "#/components/schemas/DocumentCategoria" }
+        fileName: { type: string }
+        contentType: { type: string }
+        tamanho: { type: integer }
+        assinadoPor: { type: ["string", "null"] }
+        assinadoCpf: { type: ["string", "null"] }
+        assinadoEm: { type: ["string", "null"], format: date-time }
+        hashAssinatura: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+
+    Document:
+      allOf:
+        - $ref: "#/components/schemas/DocumentMeta"
+        - type: object
+          required: [conteudoBase64]
+          properties:
+            conteudoBase64: { type: string }
+
+    DocumentInput:
+      type: object
+      required: [titulo, categoria, fileName, contentType, conteudoBase64]
+      properties:
+        employeeId: { type: ["integer", "null"] }
+        titulo: { type: string, minLength: 1 }
+        categoria: { $ref: "#/components/schemas/DocumentCategoria" }
+        fileName: { type: string }
+        contentType: { type: string }
+        conteudoBase64: { type: string }
+
+    # ---------------- SST ----------------
+    AsoTipo:
+      type: string
+      enum: [admissional, periodico, retorno_trabalho, mudanca_funcao, demissional]
+
+    AsoExam:
+      type: object
+      required: [id, employeeId, tipo, data, resultado, createdAt]
+      properties:
+        id: { type: integer }
+        employeeId: { type: integer }
+        tipo: { $ref: "#/components/schemas/AsoTipo" }
+        data: { type: string, format: date }
+        validade: { type: ["string", "null"], format: date }
+        resultado: { type: string }
+        medico: { type: ["string", "null"] }
+        crm: { type: ["string", "null"] }
+        observacao: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+
+    AsoExamInput:
+      type: object
+      required: [employeeId, tipo, data, resultado]
+      properties:
+        employeeId: { type: integer }
+        tipo: { $ref: "#/components/schemas/AsoTipo" }
+        data: { type: string, format: date }
+        validade: { type: ["string", "null"], format: date }
+        resultado:
+          type: string
+          enum: [apto, inapto]
+        medico: { type: ["string", "null"] }
+        crm: { type: ["string", "null"] }
+        observacao: { type: ["string", "null"] }
+
+    OccurrenceTipo:
+      type: string
+      enum: [advertencia, suspensao, elogio, falta, atestado, acidente_trabalho]
+
+    Occurrence:
+      type: object
+      required: [id, employeeId, tipo, data, descricao, createdAt]
+      properties:
+        id: { type: integer }
+        employeeId: { type: integer }
+        tipo: { $ref: "#/components/schemas/OccurrenceTipo" }
+        data: { type: string, format: date }
+        descricao: { type: string }
+        registradoPor: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+
+    OccurrenceInput:
+      type: object
+      required: [employeeId, tipo, data, descricao]
+      properties:
+        employeeId: { type: integer }
+        tipo: { $ref: "#/components/schemas/OccurrenceTipo" }
+        data: { type: string, format: date }
+        descricao: { type: string, minLength: 1 }
+
+    # ---------------- Capacitação / Avaliação ----------------
+    TrainingStatus:
+      type: string
+      enum: [planejado, em_andamento, concluido, cancelado]
+
+    Training:
+      type: object
+      required: [id, titulo, dataInicio, cargaHoraria, status, createdAt]
+      properties:
+        id: { type: integer }
+        titulo: { type: string }
+        descricao: { type: ["string", "null"] }
+        instrutor: { type: ["string", "null"] }
+        dataInicio: { type: string, format: date }
+        dataFim: { type: ["string", "null"], format: date }
+        cargaHoraria: { type: number }
+        status: { $ref: "#/components/schemas/TrainingStatus" }
+        createdAt: { type: string, format: date-time }
+
+    TrainingInput:
+      type: object
+      required: [titulo, dataInicio]
+      properties:
+        titulo: { type: string, minLength: 1 }
+        descricao: { type: ["string", "null"] }
+        instrutor: { type: ["string", "null"] }
+        dataInicio: { type: string, format: date }
+        dataFim: { type: ["string", "null"], format: date }
+        cargaHoraria: { type: number }
+
+    TrainingUpdate:
+      type: object
+      properties:
+        status: { $ref: "#/components/schemas/TrainingStatus" }
+        dataFim: { type: ["string", "null"], format: date }
+
+    TrainingParticipant:
+      type: object
+      required: [id, trainingId, employeeId, presenca, certificadoEmitido, createdAt]
+      properties:
+        id: { type: integer }
+        trainingId: { type: integer }
+        employeeId: { type: integer }
+        presenca: { type: boolean }
+        certificadoEmitido: { type: boolean }
+        createdAt: { type: string, format: date-time }
+
+    Evaluation:
+      type: object
+      required: [id, employeeId, periodo, notaProdutividade, notaQualidade, notaAssiduidade, notaEquipe, media, createdAt]
+      properties:
+        id: { type: integer }
+        employeeId: { type: integer }
+        periodo: { type: string }
+        avaliadorNome: { type: ["string", "null"] }
+        notaProdutividade: { type: number }
+        notaQualidade: { type: number }
+        notaAssiduidade: { type: number }
+        notaEquipe: { type: number }
+        media: { type: number }
+        comentarios: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+
+    EvaluationInput:
+      type: object
+      required: [employeeId, periodo, notaProdutividade, notaQualidade, notaAssiduidade, notaEquipe]
+      properties:
+        employeeId: { type: integer }
+        periodo: { type: string, minLength: 1 }
+        avaliadorNome: { type: ["string", "null"] }
+        notaProdutividade: { type: number, minimum: 0, maximum: 10 }
+        notaQualidade: { type: number, minimum: 0, maximum: 10 }
+        notaAssiduidade: { type: number, minimum: 0, maximum: 10 }
+        notaEquipe: { type: number, minimum: 0, maximum: 10 }
+        comentarios: { type: ["string", "null"] }
+
+    ToggleMfaInput:
+      type: object
+      required: [enabled]
+      properties:
+        enabled: { type: boolean }
+
+    AddParticipantInput:
+      type: object
+      required: [employeeId]
+      properties:
+        employeeId: { type: integer }
+
+    UpdateParticipantInput:
+      type: object
+      properties:
+        presenca: { type: boolean }
+        certificadoEmitido: { type: boolean }

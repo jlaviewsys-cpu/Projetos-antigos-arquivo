@@ -1,0 +1,4 @@
+- [DP Master (dp-sistema) system scope](dp-sistema-scope.md) — Brazilian payroll/HR app: gov integrations (eSocial/DCTFWeb/FGTS) are simulated file/XML generation, not live API calls.
+- [Design subagent hook-name mismatches](design-subagent-hook-mismatch.md) — verify generated hook import names by grep + screenshot new pages; missing-export errors only show as runtime overlays, not tsc errors.
+- [DP Master auth & RBAC](dp-sistema-auth-rbac.md) — HMAC cookie sessions + TOTP + profile scoping; Express 5 req.query is read-only; never name OpenAPI schemas `<OperationId>Body`.
+- [DP Master real eSocial A1 cert integration](dp-sistema-esocial-a1-cert.md) — object storage + AES-GCM (key from SESSION_SECRET) + xml-crypto v6 signing + real mTLS SOAP; failures are expected in sandbox and must surface, not be faked.

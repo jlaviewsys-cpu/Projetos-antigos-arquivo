@@ -1,0 +1,20 @@
+{
+  "name": "@gestao/integrations",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./banco": "./banco/index.ts",
+    "./esocial": "./esocial/index.ts",
+    "./siafem": "./siafem/index.ts"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "^0.8.10",
+    "node-forge": "^1.3.1",
+    "xml-crypto": "^6.0.1",
+    "xpath": "^0.0.33"
+  },
+  "devDependencies": {
+    "@types/node-forge": "^1.3.11"
+  }
+}

@@ -1,0 +1,234 @@
+{
+  "fases": [
+    {
+      "nome": "Críticos (prioridade 1)",
+      "status": "concluida",
+      "inicio_real": "2026-07-08",
+      "fim_real": "2026-07-20"
+    },
+    {
+      "nome": "Altos (prioridade 2)",
+      "status": "concluida",
+      "inicio_real": "2026-07-15",
+      "fim_real": "2026-07-22"
+    },
+    {
+      "nome": "Médios, baixos e documentais (prioridade 3)",
+      "status": "em_andamento",
+      "inicio_real": "2026-07-27",
+      "observacao": "23/24 fechadas — só R40 (bases isoladas, custo de infra) segue aberta"
+    },
+    {
+      "nome": "Escopo ampliado — R43+ (produto de portfólio, pós-pivô)",
+      "status": "concluida",
+      "inicio_real": "2026-07-21",
+      "fim_real": "2026-07-27"
+    }
+  ],
+  "marcos": [
+    {
+      "nome": "Go/No-Go dos 7 críticos",
+      "fase": "Críticos (prioridade 1)",
+      "data_prevista": "2026-07-14",
+      "data_real": "2026-07-20",
+      "status": "atingido"
+    },
+    {
+      "nome": "Pivô de escopo — de PoC para produto de portfólio",
+      "fase": "Altos (prioridade 2)",
+      "data_prevista": "2026-07-10",
+      "data_real": "2026-07-10",
+      "status": "atingido"
+    },
+    {
+      "nome": "Reorganização do repositório para monorepo multi-sistema",
+      "fase": "Escopo ampliado — R43+ (produto de portfólio, pós-pivô)",
+      "data_prevista": "2026-07-21",
+      "data_real": "2026-07-21",
+      "status": "atingido"
+    },
+    {
+      "nome": "Backlog do escopo ampliado formalizado em issues (R43–R53)",
+      "fase": "Escopo ampliado — R43+ (produto de portfólio, pós-pivô)",
+      "data_prevista": "2026-07-22",
+      "data_real": "2026-07-22",
+      "status": "atingido"
+    },
+    {
+      "nome": "Redesenho institucional aplicado em todos os 9 módulos originais",
+      "fase": "Altos (prioridade 2)",
+      "data_prevista": "2026-07-22",
+      "data_real": "2026-07-22",
+      "status": "atingido"
+    },
+    {
+      "nome": "5 requisitos Altos fechados (R02, R16, R17, R19, R23)",
+      "fase": "Altos (prioridade 2)",
+      "data_prevista": "2026-07-22",
+      "data_real": "2026-07-22",
+      "status": "atingido"
+    },
+    {
+      "nome": "R43 — Licitação e pregão eletrônico interno (primeiro módulo do escopo ampliado)",
+      "fase": "Escopo ampliado — R43+ (produto de portfólio, pós-pivô)",
+      "data_prevista": "2026-07-22",
+      "data_real": "2026-07-22",
+      "status": "atingido"
+    },
+    {
+      "nome": "Supabase CLI vinculada ao projeto real — migrações auto-aplicáveis sem paste manual",
+      "fase": "Escopo ampliado — R43+ (produto de portfólio, pós-pivô)",
+      "data_prevista": "2026-07-26",
+      "data_real": "2026-07-26",
+      "status": "atingido"
+    },
+    {
+      "nome": "R48 — Portal de autoatendimento (self-service) do colaborador/gestor",
+      "fase": "Escopo ampliado — R43+ (produto de portfólio, pós-pivô)",
+      "data_prevista": "2026-07-26",
+      "data_real": "2026-07-26",
+      "status": "atingido"
+    },
+    {
+      "nome": "R50 — Motor de workflow/BPM genérico e reutilizável entre módulos",
+      "fase": "Escopo ampliado — R43+ (produto de portfólio, pós-pivô)",
+      "data_prevista": "2026-07-26",
+      "data_real": "2026-07-26",
+      "status": "atingido"
+    },
+    {
+      "nome": "R51 — Motor de integrações plugável (arquitetura de conector)",
+      "fase": "Escopo ampliado — R43+ (produto de portfólio, pós-pivô)",
+      "data_prevista": "2026-07-26",
+      "data_real": "2026-07-26",
+      "status": "atingido"
+    },
+    {
+      "nome": "R52 — GRC (governança, riscos e compliance) como módulo dedicado",
+      "fase": "Escopo ampliado — R43+ (produto de portfólio, pós-pivô)",
+      "data_prevista": "2026-07-27",
+      "data_real": "2026-07-27",
+      "status": "atingido"
+    },
+    {
+      "nome": "R53 — Protocolo e tramitação de processos",
+      "fase": "Escopo ampliado — R43+ (produto de portfólio, pós-pivô)",
+      "data_prevista": "2026-07-27",
+      "data_real": "2026-07-27",
+      "status": "atingido"
+    },
+    {
+      "nome": "R44 — Recrutamento e seleção",
+      "fase": "Escopo ampliado — R43+ (produto de portfólio, pós-pivô)",
+      "data_prevista": "2026-07-27",
+      "data_real": "2026-07-27",
+      "status": "atingido"
+    },
+    {
+      "nome": "R45 — Carreira e mobilidade interna",
+      "fase": "Escopo ampliado — R43+ (produto de portfólio, pós-pivô)",
+      "data_prevista": "2026-07-27",
+      "data_real": "2026-07-27",
+      "status": "atingido"
+    },
+    {
+      "nome": "R46 — Avaliação comportamental (perfil DISC)",
+      "fase": "Escopo ampliado — R43+ (produto de portfólio, pós-pivô)",
+      "data_prevista": "2026-07-27",
+      "data_real": "2026-07-27",
+      "status": "atingido"
+    },
+    {
+      "nome": "R47 — Tipos específicos de benefício (creche, assistência médica, estágio, SST)",
+      "fase": "Escopo ampliado — R43+ (produto de portfólio, pós-pivô)",
+      "data_prevista": "2026-07-27",
+      "data_real": "2026-07-27",
+      "status": "atingido"
+    },
+    {
+      "nome": "R49 — Dashboards preditivos (ÚLTIMO módulo — escopo ampliado R43+ fechado por completo, 11/11)",
+      "fase": "Escopo ampliado — R43+ (produto de portfólio, pós-pivô)",
+      "data_prevista": "2026-07-27",
+      "data_real": "2026-07-27",
+      "status": "atingido"
+    },
+    {
+      "nome": "Checkpoint dos 75% do sistema (40/53 issues fechadas) — R04, R06, R09, R10, R12, R13, R14, R28 construídos; R21, R29, R37 fechados por já satisfeitos; pausa para teste manual do Nilton",
+      "fase": "Médios, baixos e documentais (prioridade 3)",
+      "data_prevista": "2026-07-27",
+      "data_real": "2026-07-27",
+      "status": "atingido"
+    },
+    {
+      "nome": "96,2% do sistema (51/53 issues fechadas) — R24, R26, R32, R33, R36, R38, R39, R41 construídos/documentados; R34, R31, R42 fechados por já satisfeitos; só R35 (SSO) e R40 (bases isoladas) restam, ambos dependentes de decisão externa ao código",
+      "fase": "Médios, baixos e documentais (prioridade 3)",
+      "data_prevista": "2026-07-28",
+      "data_real": "2026-07-28",
+      "status": "atingido"
+    }
+  ],
+  "riscos": [
+    {
+      "descricao": "Deploy em produção (Vercel) concluído e validado em 2026-07-29 — https://nexum-erp-publico-web.vercel.app. Eram 7 problemas empilhados (Deployment Protection, commit author bloqueado no plano Hobby, Root Directory errado, 219 imports ESM sem extensão .js, exports .ts em @gestao/integrations, catch-all resolvendo só 1 segmento, e API_URL ausente). Detalhamento completo no STATUS.md",
+      "impacto": "medio",
+      "status": "mitigado"
+    },
+    {
+      "descricao": "Certificado digital ICP-Brasil (e-CNPJ A1) exigido para envio real ao eSocial (R03/R15)",
+      "impacto": "alto",
+      "status": "mitigado"
+    },
+    {
+      "descricao": "Repositório compartilhado entre múltiplos sistemas do portfólio Nexum na mesma conta GitHub/Vercel/Supabase até a primeira venda — isolamento hoje é só por pasta/schema, não por infraestrutura",
+      "impacto": "medio",
+      "status": "aberto"
+    },
+    {
+      "descricao": "R35 (SSO/federação SAML/OIDC via Azure AD/Google) fica em backlog — exige registrar um app OAuth num provedor de identidade externo real, infraestrutura que ainda não existe",
+      "impacto": "baixo",
+      "status": "aberto"
+    },
+    {
+      "descricao": "6 migrações do sprint Altos (0012–0017) foram escritas e commitadas mas nunca aplicadas no banco real — descoberto quando o Nilton testou /licitacao e bateu em 'tabela não encontrada'. Mitigado: CLI vinculada, todas as 6 mais a do R48 (0018) aplicadas via supabase db push",
+      "impacto": "alto",
+      "status": "mitigado"
+    },
+    {
+      "descricao": "Os 11 módulos do escopo ampliado (R43–R53) já passaram por teste guiado no navegador com o Nilton, com correções de UX aplicadas ao vivo — risco mitigado para esse grupo",
+      "impacto": "baixo",
+      "status": "mitigado"
+    },
+    {
+      "descricao": "Nenhum dos 15 requisitos construídos entre o checkpoint dos 75% e o de 96% (R04, R06, R09, R10, R12, R13, R14, R28, R30, R24, R26, R32, R33, R36, R38, R39) foi validado visualmente no navegador pelo Nilton ainda — só via curl/testes automatizados. Risco de bugs de UI/UX não pegos pela validação de backend (mesmo padrão de risco já visto no R43/R48, que precisaram de fix depois do teste real)",
+      "impacto": "medio",
+      "status": "aberto"
+    },
+    {
+      "descricao": "R40 (bases de dados isoladas entre produção e homologação) fica em backlog — a camada de aplicação já é isolada via preview deployments do Vercel, mas o banco Supabase é um projeto único compartilhado (DECISION-012); fechar de verdade exige Supabase Preview Branches (recurso pago) ou um segundo projeto Supabase — decisão de custo do Nilton, não lacuna de código",
+      "impacto": "baixo",
+      "status": "aberto"
+    }
+  ],
+  "documentos": [
+    {
+      "nome": "POC-PLANO.md — plano e matriz dos 42 requisitos",
+      "url": "https://github.com/nexumengenharia/gestao-saas/blob/main/apps/nexum-erp-publico/POC-PLANO.md",
+      "categoria": "especificacao"
+    },
+    {
+      "nome": "DECISIONS.md — histórico de decisões técnicas e de escopo",
+      "url": "https://github.com/nexumengenharia/gestao-saas/blob/main/apps/nexum-erp-publico/DECISIONS.md",
+      "categoria": "decisao"
+    },
+    {
+      "nome": "CONVENTIONS.md — convenções de código, banco e git",
+      "url": "https://github.com/nexumengenharia/gestao-saas/blob/main/apps/nexum-erp-publico/CONVENTIONS.md",
+      "categoria": "especificacao"
+    },
+    {
+      "nome": "STATUS.md — status corrente e próxima sessão",
+      "url": "https://github.com/nexumengenharia/gestao-saas/blob/main/apps/nexum-erp-publico/STATUS.md",
+      "categoria": "outro"
+    }
+  ]
+}
